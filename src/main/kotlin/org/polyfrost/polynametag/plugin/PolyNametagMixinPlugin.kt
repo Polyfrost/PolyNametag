@@ -15,7 +15,6 @@ class PolyNametagMixinPlugin : IMixinConfigPlugin {
         /*add("client.Mixin_NametagSubmitYield")
         add("client.Mixin_RenderBackgroundShape")
         add("client.Mixin_WrapNametagRender")
-        add("client.Mixin_DeferNametagPhases262")
         add("client.Mixin_NametagPass262")
         add("client.PreparedFrameAccessor262")
         *///?}
