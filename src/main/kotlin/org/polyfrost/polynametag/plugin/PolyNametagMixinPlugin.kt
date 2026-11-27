@@ -23,6 +23,10 @@ class PolyNametagMixinPlugin : IMixinConfigPlugin {
         /*add("client.Mixin_WrapNametagRender")
         *///?}
 
+        //? if > 1.8.9 && < 26.2 {
+        /*add("client.Mixin_DeferNametags")
+        *///?}
+
         //? if >= 1.21.10 && < 26.2 {
         /*add("client.Mixin_NametagSubmitYield")
         *///?}
@@ -32,6 +36,8 @@ class PolyNametagMixinPlugin : IMixinConfigPlugin {
         add("client.Mixin_FixSneakingNametag")
         add("client.Mixin_RespectCustomNameVisible")
         add("client.TextRendererInvoker")
+        add("client.Mixin_DeferNametags")
+        add("client.Mixin_DeferNametagRender")
         *///?}
     }
 

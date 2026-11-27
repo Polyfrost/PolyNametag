@@ -104,6 +104,7 @@ import net.minecraft.network.chat.Component;
 //~ if < 26.1 'Matrix4fc' -> 'Matrix4f'
 import org.joml.Matrix4fc;
 import org.polyfrost.polynametag.api.NametagStyle;
+import org.polyfrost.polynametag.client.NametagDeferral;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -145,6 +146,7 @@ public abstract class Mixin_WrapNametagRender {
         , @Local SubmitNodeStorage.NameTagSubmit submit
         //?}
     ) {
+        bufferSource = NametagDeferral.redirect(bufferSource);
         boolean seeThrough = displayMode == Font.DisplayMode.SEE_THROUGH;
         NametagStyle style = NametagRenderer.resolve(color, shadow, backgroundColor, seeThrough, x, y, -2.0F * x);
         //? if >= 1.21.10 {
