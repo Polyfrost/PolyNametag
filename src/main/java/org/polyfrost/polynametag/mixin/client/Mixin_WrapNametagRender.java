@@ -146,8 +146,8 @@ public abstract class Mixin_WrapNametagRender {
         , @Local SubmitNodeStorage.NameTagSubmit submit
         //?}
     ) {
-        bufferSource = NametagDeferral.redirect(bufferSource);
         boolean seeThrough = displayMode == Font.DisplayMode.SEE_THROUGH;
+        bufferSource = NametagDeferral.redirect(bufferSource, seeThrough);
         NametagStyle style = NametagRenderer.resolve(color, shadow, backgroundColor, seeThrough, x, y, -2.0F * x);
         //? if >= 1.21.10 {
         boolean yielded = ((BackgroundYieldHolder) (Object) submit).polynametag$backgroundYielded();
