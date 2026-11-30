@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
+    `maven-publish`
     id("dev.kikugie.loom-back-compat")
     id("org.jetbrains.kotlin.jvm") version "2.4.10"
     id("net.fabricmc.fabric-loom-remap") version "1.17-SNAPSHOT" apply false
@@ -273,3 +274,28 @@ publishMods {
 }
 
 if (curseforgeId != null && isOrnithe) tasks.register("publishCurseforge")
+
+publishing {
+    repositories {
+        val repoName = if (modversion.endsWith("-SNAPSHOT")) "snapshots" else "releases"
+        maven("https://repo.polyfrost.org/$repoName") {
+            name = repoName
+            credentials {
+                username = providers.gradleProperty("polyfrostRepoUsername")
+                    .orElse(providers.environmentVariable("POLYFROST_REPO_USERNAME")).orNull
+                password = providers.gradleProperty("polyfrostRepoToken")
+                    .orElse(providers.environmentVariable("POLYFROST_REPO_TOKEN")).orNull
+            }
+            authentication { create<BasicAuthentication>("basic") }
+        }
+    }
+    publications {
+        create<MavenPublication>("mavenJava") {
+            groupId = "org.polyfrost"
+            artifactId = "$modid-$mcversion"
+            version = modversion
+            artifact(loomx.modJar.flatMap { it.archiveFile })
+            artifact(loomx.modSourcesJar.flatMap { it.archiveFile }) { classifier = "sources" }
+        }
+    }
+}
