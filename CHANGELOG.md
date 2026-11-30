@@ -1,3 +1,10 @@
+## 1.3.0
+- Added an API that lets other mods style name tags without patching PolyNametag
+- Other mods can now draw a name tag's background themselves, and PolyNametag leaves it to them
+- Hidden name tag text now stays hidden
+- On 1.8.9, name tags face the camera in front view
+- On 1.8.9, name tags no longer flip upside down when another mod also flips them
+
 ## 1.2.7
 - Hide player nametags in the inventory when nametags are disabled
 
