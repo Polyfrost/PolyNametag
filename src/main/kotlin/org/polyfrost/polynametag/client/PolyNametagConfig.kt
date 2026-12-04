@@ -31,7 +31,7 @@ object PolyNametagConfig :
     @Dropdown(
         title = "Text Shadow",
         options = ["No Shadow", "Shadow"],
-        description = "The type of shadow to render"
+        description = "Adds a shadow behind the text."
     )
     var textType = 0
         get() = field.coerceIn(0, 1)
@@ -75,11 +75,11 @@ object PolyNametagConfig :
     var cornerRadius = 3.0F
         get() = field.coerceIn(0.0F, 10.0F)
 
-    @Slider(title = "Padding X", min = 0.0F, max = 10.0F, description = "Horizontal padding around the text", step = 1f)
+    @Slider(title = "Side Padding", min = 0.0F, max = 10.0F, description = "Space to the left and right of the text.", step = 1f)
     var paddingX = 0.0F
         get() = field.coerceIn(0.0F, 10.0F)
 
-    @Slider(title = "Padding Y", min = 0.0F, max = 10.0F, description = "Vertical padding around the text", step = 1f)
+    @Slider(title = "Top and Bottom Padding", min = 0.0F, max = 10.0F, description = "Space above and below the text.", step = 1f)
     var paddingY = 0.0F
         get() = field.coerceIn(0.0F, 10.0F)
 
