@@ -1,3 +1,6 @@
+## Unreleased changes
+- Updated to OneConfig 1.11.0
+
 ## 1.3.0
 - Added an API that lets other mods style name tags without patching PolyNametag
 - Other mods can now draw a name tag's background themselves, and PolyNametag leaves it to them
