@@ -21,7 +21,7 @@ PolyNametag restyles the nametags above players and other entities, and shows yo
 ## Supported versions
 
 - Minecraft 1.8.9 on Ornithe.
-- Minecraft 1.21.1-26.3 on Fabric.
+- Minecraft 1.21.1, 1.21.11, and 26.1-26.3 on Fabric.
 
 PolyNametag needs [OneConfig](https://modrinth.com/mod/oneconfig) and Fabric Language Kotlin.
 

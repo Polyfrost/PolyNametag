@@ -13,10 +13,6 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 //? if >= 1.21.4
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-//? if >= 1.21.4 && < 1.21.10 {
-/*import net.minecraft.client.renderer.entity.state.PlayerRenderState;
-import net.minecraft.world.phys.Vec3;
-*///?}
 //? if >= 1.21.10
 import net.minecraft.network.chat.Component;
 //? if 1.21.1 || 1.8.9
@@ -42,19 +38,7 @@ public abstract class Mixin_ShowInInventory /*? if >= 1.21.4 {*/ <S extends Enti
         }
         return value;
     }
-    //?} else if >= 1.21.4 {
-    /*@WrapOperation(method = "renderNameTag", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/state/EntityRenderState;nameTagAttachment:Lnet/minecraft/world/phys/Vec3;", opcode = Opcodes.GETFIELD))
-    private Vec3 hideNametagInInventory(S instance, Operation<Vec3> original) {
-        Vec3 value = original.call(instance);
-        if (instance instanceof PlayerRenderState &&
-                PolyNametagConfig.isEnabled() &&
-                !PolyNametagConfig.isShowInInventory() &&
-                NametagRenderer.isInventoryScreenOpen()) {
-            return null;
-        }
-        return value;
-    }
-    *///?} elif > 1.8.9 {
+    //?} elif > 1.8.9 {
     /*@WrapOperation(method = "renderNameTag", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;distanceToSqr(Lnet/minecraft/world/entity/Entity;)D"))
     private double hideNametagInInventory(EntityRenderDispatcher instance, Entity entity, Operation<Double> original) {
         double value = original.call(instance, entity);
