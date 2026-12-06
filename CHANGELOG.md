@@ -1,5 +1,6 @@
 ## Unreleased changes
 - Updated to OneConfig 1.11.0
+- Dropped support for Minecraft 1.21.4–1.21.10
 
 ## 1.3.0
 - Added an API that lets other mods style name tags without patching PolyNametag

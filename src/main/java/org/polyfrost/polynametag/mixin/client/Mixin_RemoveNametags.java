@@ -23,11 +23,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-//?} elif >= 1.21.4 {
-/*import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
-*///?} elif > 1.8.9 {
+//?} elif > 1.8.9 {
 /*import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
@@ -52,7 +48,7 @@ public abstract class Mixin_RemoveNametags {
         if (PolyNametagConfig.isRemoveNametags()) return false;
         if (/*? if >= 26.2 {*/ Minecraft.getInstance().gui.hud.isHidden() /*?} else {*/ /*!Minecraft.renderNames() *//*?}*/) {
             if (state instanceof ArmorStandRenderState) return !PolyNametagConfig.isHideArmorStandNametagsInHiddenHud();
-            if (state instanceof /*? if >= 1.21.10 {*/ AvatarRenderState /*?} else {*/ /*PlayerRenderState *//*?}*/) return !PolyNametagConfig.isHidePlayerNametagsInHiddenHud();
+            if (state instanceof AvatarRenderState) return !PolyNametagConfig.isHidePlayerNametagsInHiddenHud();
             return !PolyNametagConfig.isHideEntityNametagsInHiddenHud();
         }
         return true;
@@ -87,16 +83,6 @@ public abstract class Mixin_RemoveNametags {
     *///?} elif >= 1.21.10 {
     /*@WrapWithCondition(method = "submitNameTag", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitNameTag(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/phys/Vec3;ILnet/minecraft/network/chat/Component;ZIDLnet/minecraft/client/renderer/state/CameraRenderState;)V"))
     private boolean removeNametag(SubmitNodeCollector instance, PoseStack poseStack, Vec3 vec3, int yOffset, Component component, boolean seeThrough, int packedLight, double distanceToCameraSq, CameraRenderState cameraRenderState, @Local(argsOnly = true) EntityRenderState state) {
-        return polynametag$shouldRenderNametag(state);
-    }
-    *///?} elif >= 1.21.8 {
-    /*@WrapWithCondition(method = "renderNameTag", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Font;drawInBatch(Lnet/minecraft/network/chat/Component;FFIZLorg/joml/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/gui/Font$DisplayMode;II)V"))
-    private boolean removeNametagVoid(Font instance, Component component, float x, float y, int color, boolean shadow, Matrix4f matrix4f, MultiBufferSource multiBufferSource, Font.DisplayMode displayMode, int backgroundColor, int packedLight, @Local(argsOnly = true) EntityRenderState state) {
-        return polynametag$shouldRenderNametag(state);
-    }
-    *///?} elif >= 1.21.4 {
-    /*@WrapWithCondition(method = "renderNameTag", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Font;drawInBatch(Lnet/minecraft/network/chat/Component;FFIZLorg/joml/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/gui/Font$DisplayMode;II)I"))
-    private boolean removeNametagInt(Font instance, Component component, float x, float y, int color, boolean shadow, Matrix4f matrix4f, MultiBufferSource multiBufferSource, Font.DisplayMode displayMode, int backgroundColor, int packedLight, @Local(argsOnly = true) EntityRenderState state) {
         return polynametag$shouldRenderNametag(state);
     }
     *///?} elif > 1.8.9 {
