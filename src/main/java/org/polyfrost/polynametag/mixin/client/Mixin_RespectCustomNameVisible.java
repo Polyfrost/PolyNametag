@@ -3,7 +3,7 @@ package org.polyfrost.polynametag.mixin.client;
 //? if = 1.8.9 {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.render.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.entity.living.mob.MobEntity;
 import org.polyfrost.polynametag.client.PolyNametagConfig;
 import org.spongepowered.asm.mixin.Mixin;
