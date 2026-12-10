@@ -126,14 +126,17 @@ public abstract class Mixin_RenderBackgroundShape
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.world.entity.Entity;
 import org.polyfrost.polynametag.api.NametagStyle;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.polyfrost.polynametag.client.PolyNametagConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(targets = "net.minecraft.client.renderer.entity.EntityRenderer")
@@ -151,6 +154,7 @@ public abstract class Mixin_RenderBackgroundShape {
     private void polynametag$drawShapedBackground(
         Tesselator tesselator,
         Operation<Void> original,
+        @Local(argsOnly = true) Entity entity,
         @Local(argsOnly = true) String name
     ) {
         if (PolyNametagConfig.isEnabled() && !NametagRenderer.getBackgroundYielded()) {
@@ -170,17 +174,36 @@ public abstract class Mixin_RenderBackgroundShape {
             );
             if (style.getOwnBackground()) {
                 int argb = style.getBackgroundColor();
-                float[] vertices = NametagRenderer.backgroundQuadBuffer();
+                int alpha = argb >>> 24;
+                int seeThroughAlpha = NametagRenderer.lowersSneakingNametag(entity) ? alpha : NametagRenderer.seeThroughBackgroundAlpha(alpha);
+                int visibleAlpha = NametagRenderer.visibleBackgroundAlpha(alpha, seeThroughAlpha);
                 int count = NametagRenderer.backgroundQuads(style);
-                for (int i = 0; i < count; i += 2) {
-                    buffer.vertex(vertices[i], vertices[i + 1], NametagRenderer.BACKGROUND_DEPTH)
-                        .color(argb >> 16 & 255, argb >> 8 & 255, argb & 255, argb >>> 24)
-                        .nextVertex();
+                polynametag$addBackground(buffer, count, argb, seeThroughAlpha);
+                if (visibleAlpha > 0) {
+                    original.call(tesselator);
+                    GlStateManager.enableDepthTest();
+                    GlStateManager.disableAlphaTest();
+                    buffer.begin(7, DefaultVertexFormat.POSITION_COLOR);
+                    polynametag$addBackground(buffer, count, argb, visibleAlpha);
+                    original.call(tesselator);
+                    GlStateManager.enableAlphaTest();
+                    GlStateManager.disableDepthTest();
+                    return;
                 }
             }
         }
 
         original.call(tesselator);
+    }
+
+    @Unique
+    private static void polynametag$addBackground(BufferBuilder buffer, int count, int argb, int alpha) {
+        float[] vertices = NametagRenderer.backgroundQuadBuffer();
+        for (int i = 0; i < count; i += 2) {
+            buffer.vertex(vertices[i], vertices[i + 1], NametagRenderer.BACKGROUND_DEPTH)
+                .color(argb >> 16 & 255, argb >> 8 & 255, argb & 255, alpha)
+                .nextVertex();
+        }
     }
 }
 *///?} else {

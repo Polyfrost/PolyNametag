@@ -1,6 +1,7 @@
 package org.polyfrost.polynametag.mixin.client;
 
 //? if >= 26.3 {
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -40,6 +41,15 @@ public abstract class Mixin_WrapNametagRender {
             NametagRenderer.vanillaBackgroundColor(style),
             outlineColor
         );
+    }
+
+    @ModifyReturnValue(method = "canRenderAsSolid", at = @At("RETURN"))
+    private static boolean polynametag$keepOwnBackgroundTranslucent(boolean original, @Local(argsOnly = true) TextFeatureRenderer.Content content) {
+        if (!original || !(content instanceof TextFeatureRenderer.Content.Text text)) {
+            return original;
+        }
+        NametagStyle style = NametagRenderer.nametagStyle(text.string());
+        return style == null || !style.getOwnBackground();
     }
 }
 //?} elif = 26.2 {

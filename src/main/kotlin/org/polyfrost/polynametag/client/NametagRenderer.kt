@@ -51,11 +51,30 @@ object NametagRenderer {
     //?} else
     //private const val OPAQUE_TEXT_ALPHA_BELOW = 4
 
-    const val BACKGROUND_DEPTH = 0.01F
+    //? if > 1.8.9 {
+    const val BACKGROUND_DEPTH = -0.01F
+    //?} else
+    //const val BACKGROUND_DEPTH = 0.01F
 
     const val LEGACY_BACKGROUND = 0x40000000
 
     const val LEGACY_SEE_THROUGH_TEXT = 0x20FFFFFF
+
+    @JvmStatic
+    fun seeThroughBackgroundAlpha(alpha: Int): Int = min(alpha, vanillaSeeThroughBackgroundAlpha())
+
+    private fun vanillaSeeThroughBackgroundAlpha(): Int =
+        //? if = 1.8.9 {
+        /*LEGACY_BACKGROUND ushr 24
+        *///?} else
+        (Minecraft.getInstance().options.getBackgroundOpacity(0.25F) * 255.0F).toInt()
+
+    @JvmStatic
+    fun visibleBackgroundAlpha(alpha: Int, seeThroughAlpha: Int): Int = if (alpha <= seeThroughAlpha) {
+        0
+    } else {
+        ((alpha - seeThroughAlpha) * 255 + 254 - seeThroughAlpha) / (255 - seeThroughAlpha)
+    }
 
     @JvmStatic
     var backgroundYielded: Boolean = false
@@ -118,14 +137,11 @@ object NametagRenderer {
         width: Float,
     ): NametagStyle {
         val textY = translateY(y)
-        val background = backgroundColor(vanillaBackground)
-        //? if = 1.8.9 {
+        val background = backgroundColor(vanillaBackground, seeThrough)
+        //? if < 1.21.8 {
         /*val ownBackground = PolyNametagConfig.isEnabled && (background ushr 24) != 0
-        val drawnBackground = background
-        *///?} else {
+        *///?} else
         val ownBackground = useCustomBackground() && (background ushr 24) != 0
-        val drawnBackground = if (ownBackground) PolyNametagConfig.backgroundColor.argb else background
-        //?}
         //? if >= 26.3 {
         val drawnShadow = if (seeThrough) shadow else textShadow(shadow)
         //?} else
@@ -147,7 +163,7 @@ object NametagRenderer {
             textColor = textColor(color),
             textShadow = drawnShadow,
             textY = textY,
-            backgroundColor = drawnBackground,
+            backgroundColor = background,
             ownBackground = ownBackground,
             backgroundLeft = left,
             backgroundTop = top,
@@ -329,16 +345,28 @@ object NametagRenderer {
     }
     //?}
 
-    private fun backgroundColor(original: Int): Int {
+    private fun backgroundColor(original: Int, seeThrough: Boolean): Int {
         if (!PolyNametagConfig.isEnabled) {
             return original
         }
 
-        if (!PolyNametagConfig.background || original == 0) {
+        if (!PolyNametagConfig.background) {
             return 0
         }
 
         val color = PolyNametagConfig.backgroundColor.argb
+        //? if > 1.8.9 {
+        if (seeThrough || original == 0) {
+            val alpha = color ushr 24
+            val seeThroughAlpha = seeThroughBackgroundAlpha(alpha)
+            return color.withAlpha(if (seeThrough) seeThroughAlpha else visibleBackgroundAlpha(alpha, seeThroughAlpha))
+        }
+        //?}
+
+        if (original == 0) {
+            return 0
+        }
+
         val originalAlpha = original ushr 24
         return if (originalAlpha in 1..32) {
             color.withAlpha((color ushr 24).coerceAtMost(originalAlpha))
