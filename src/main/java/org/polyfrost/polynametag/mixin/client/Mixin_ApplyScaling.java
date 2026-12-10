@@ -1,24 +1,17 @@
 package org.polyfrost.polynametag.mixin.client;
 
-//? if >= 1.21.10 {
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.vertex.PoseStack;
-//?} else {
-/*import net.minecraft.client.renderer.entity.EntityRenderer;
-*///?}
 //? if >= 26.2 {
 import net.minecraft.client.renderer.SubmitNodeCollection;
 //?} elif >= 1.21.10 {
 /*import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
+*///?} else {
+/*import net.minecraft.client.renderer.entity.EntityRenderer;
 *///?}
 import org.polyfrost.polynametag.client.PolyNametagConfig;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-//? if <= 1.21.8 {
-/*import org.spongepowered.asm.mixin.injection.ModifyArgs;
-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
-*///?}
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 //? if >= 26.2 {
 @Mixin(SubmitNodeCollection.class)
@@ -28,31 +21,45 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 /*@Mixin(EntityRenderer.class)
 *///?}
 public abstract class Mixin_ApplyScaling {
-    //? if >= 1.21.10 {
-    @WrapOperation(method = /*? if >= 26.2 {*/ "submitNameTag" /*?} else {*/ /*"add" *//*?}*/, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V"))
-    public void applyScaling(PoseStack instance, float x, float y, float z, Operation<Void> original) {
-        float scale = PolyNametagConfig.isEnabled() ? PolyNametagConfig.getScale() : 1.0F;
-        original.call(instance, x * scale, y * scale, z * scale);
-    }
-    //?} elif > 1.8.9 {
-    /*@ModifyArgs(method = "renderNameTag", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V"))
-    private void applyScaling(Args args) {
-        if (PolyNametagConfig.isEnabled()) {
-            final float scale = PolyNametagConfig.getScale();
-            args.set(0, ((float) args.get(0)) * scale);
-            args.set(1, ((float) args.get(1)) * scale);
-            args.set(2, ((float) args.get(2)) * scale);
-        }
-    }
+    //? if >= 26.2 {
+    @Unique
+    private static final String METHOD = "submitNameTag";
+    //?} elif >= 1.21.10 {
+    /*@Unique
+    private static final String METHOD = "add";
+    *///?} elif > 1.8.9 {
+    /*@Unique
+    private static final String METHOD = "renderNameTag";
     *///?} else {
-    /*@ModifyArgs(method = "renderNameTag(Lnet/minecraft/world/entity/Entity;Ljava/lang/String;DDDI)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GlStateManager;scalef(FFF)V"))
-    private void applyScaling(Args args) {
-        if (PolyNametagConfig.isEnabled()) {
-            final float scale = PolyNametagConfig.getScale();
-            args.set(0, ((float) args.get(0)) * scale);
-            args.set(1, ((float) args.get(1)) * scale);
-            args.set(2, ((float) args.get(2)) * scale);
-        }
-    }
+    /*@Unique
+    private static final String METHOD = "renderNameTag(Lnet/minecraft/world/entity/Entity;Ljava/lang/String;DDDI)V";
     *///?}
+
+    //? if > 1.8.9 {
+    @Unique
+    private static final String SCALE = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V";
+    //?} else {
+    /*@Unique
+    private static final String SCALE = "Lnet/minecraft/client/render/platform/GlStateManager;scalef(FFF)V";
+    *///?}
+
+    @ModifyArg(method = METHOD, at = @At(value = "INVOKE", target = SCALE), index = 0)
+    private float polynametag$scaleX(float x) {
+        return polynametag$scale(x);
+    }
+
+    @ModifyArg(method = METHOD, at = @At(value = "INVOKE", target = SCALE), index = 1)
+    private float polynametag$scaleY(float y) {
+        return polynametag$scale(y);
+    }
+
+    @ModifyArg(method = METHOD, at = @At(value = "INVOKE", target = SCALE), index = 2)
+    private float polynametag$scaleZ(float z) {
+        return polynametag$scale(z);
+    }
+
+    @Unique
+    private static float polynametag$scale(float value) {
+        return PolyNametagConfig.isEnabled() ? value * PolyNametagConfig.getScale() : value;
+    }
 }

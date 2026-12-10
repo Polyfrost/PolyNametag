@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo
 class PolyNametagMixinPlugin : IMixinConfigPlugin {
     override fun getMixins(): List<String> = buildList {
         //? if >= 26.3 {
+        add("client.Mixin_MarkNametagText")
         add("client.Mixin_RenderBackgroundShape")
         add("client.Mixin_WrapNametagRender")
         //?}

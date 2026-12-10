@@ -1,94 +1,99 @@
 package org.polyfrost.polynametag.mixin.client;
 
 //? if >= 26.3 {
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.gui.Font;
-import net.minecraft.util.FormattedCharSequence;
-import org.polyfrost.polynametag.api.NametagStyle;
-import org.polyfrost.polynametag.client.NametagRenderer;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
 import net.minecraft.client.renderer.feature.TextFeatureRenderer;
+import org.polyfrost.polynametag.client.NametagRenderer;
+import org.polyfrost.polynametag.client.NametagStyleHolder;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(targets = "net.minecraft.client.renderer.SubmitNodeCollection")
 public abstract class Mixin_WrapNametagRender {
-    @WrapOperation(
+    @Unique
+    private static final String TEXT_INIT = "Lnet/minecraft/client/renderer/feature/TextFeatureRenderer$Content$Text;<init>(FFLnet/minecraft/util/FormattedCharSequence;ZIII)V";
+
+    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = TEXT_INIT), index = 1)
+    private static float polynametag$textY(float y) {
+        return NametagRenderer.translateY(y);
+    }
+
+    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = TEXT_INIT), index = 3)
+    private static boolean polynametag$textShadow(boolean dropShadow, @Local(argsOnly = true) Font.DisplayMode displayMode) {
+        return displayMode == Font.DisplayMode.SEE_THROUGH ? dropShadow : NametagRenderer.textShadow(dropShadow);
+    }
+
+    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = TEXT_INIT), index = 4)
+    private static int polynametag$textColor(int color) {
+        return NametagRenderer.textColor(color);
+    }
+
+    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = TEXT_INIT), index = 5)
+    private static int polynametag$backgroundColor(int backgroundColor) {
+        return NametagRenderer.vanillaBackgroundColor(backgroundColor);
+    }
+
+    @ModifyExpressionValue(
         method = "nameTag",
         at = @At(
             value = "NEW",
             target = "(FFLnet/minecraft/util/FormattedCharSequence;ZIII)Lnet/minecraft/client/renderer/feature/TextFeatureRenderer$Content$Text;"
         )
     )
-    private static TextFeatureRenderer.Content.Text wrapNametagRender(float x, float y, FormattedCharSequence string, boolean dropShadow, int color, int backgroundColor, int outlineColor, Operation<TextFeatureRenderer.Content.Text> original, @Local(argsOnly = true) Font.DisplayMode displayMode) {
-        NametagStyle style = NametagRenderer.resolve(
-            color,
-            dropShadow,
-            backgroundColor,
-            displayMode == Font.DisplayMode.SEE_THROUGH,
-            x,
-            y,
-            -2.0F * x
-        );
-        return original.call(
-            x,
-            style.getTextY(),
-            NametagRenderer.getBackgroundYielded() ? string : NametagRenderer.markNametagText(string, style),
-            style.getTextShadow(),
-            style.getTextColor(),
-            NametagRenderer.vanillaBackgroundColor(style),
-            outlineColor
-        );
+    private static TextFeatureRenderer.Content.Text polynametag$markNametag(
+        TextFeatureRenderer.Content.Text text,
+        @Local(argsOnly = true, ordinal = 0) float x,
+        @Local(argsOnly = true, ordinal = 1) float y,
+        @Local(argsOnly = true, ordinal = 1) int color,
+        @Local(argsOnly = true, ordinal = 2) int backgroundColor,
+        @Local(argsOnly = true) Font.DisplayMode displayMode
+    ) {
+        if (!NametagRenderer.getBackgroundYielded()) {
+            ((NametagStyleHolder) (Object) text).polynametag$setStyle(
+                NametagRenderer.ownBackgroundStyle(color, backgroundColor, displayMode == Font.DisplayMode.SEE_THROUGH, x, y)
+            );
+        }
+        return text;
     }
 }
 //?} elif = 26.2 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
-import net.minecraft.util.FormattedCharSequence;
-import org.polyfrost.polynametag.api.NametagStyle;
-import org.polyfrost.polynametag.client.NametagRenderer;
+/*import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(targets = "net.minecraft.client.renderer.feature.NameTagFeatureRenderer")
 public abstract class Mixin_WrapNametagRender {
-    @WrapOperation(
-        method = "prepareText",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/Font;prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;"
-        )
-    )
-    private static Font.PreparedText wrapNametagRender(Font font, FormattedCharSequence text, float x, float y, int originalColor, boolean drawShadow, boolean includeEmpty, int backgroundColor, Operation<Font.PreparedText> original, @Local(argsOnly = true) NameTagFeatureRenderer.Submit submit) {
-        NametagStyle style = NametagRenderer.resolve(
-            originalColor,
-            drawShadow,
-            backgroundColor,
-            submit.displayMode() == Font.DisplayMode.SEE_THROUGH,
-            x,
-            y,
-            -2.0F * x
-        );
-        return original.call(
-            font,
-            text,
-            x,
-            style.getTextY(),
-            style.getTextColor(),
-            style.getTextShadow(),
-            includeEmpty,
-            NametagRenderer.vanillaBackgroundColor(style)
-        );
+    @Unique
+    private static final String PREPARE_TEXT = "Lnet/minecraft/client/gui/Font;prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;";
+
+    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = PREPARE_TEXT), index = 2)
+    private static float polynametag$textY(float y) {
+        return NametagRenderer.translateY(y);
+    }
+
+    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = PREPARE_TEXT), index = 3)
+    private static int polynametag$textColor(int color) {
+        return NametagRenderer.textColor(color);
+    }
+
+    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = PREPARE_TEXT), index = 4)
+    private static boolean polynametag$textShadow(boolean dropShadow) {
+        return NametagRenderer.textShadow(dropShadow);
+    }
+
+    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = PREPARE_TEXT), index = 6)
+    private static int polynametag$backgroundColor(int backgroundColor) {
+        return NametagRenderer.vanillaBackgroundColor(backgroundColor);
     }
 }
 *///?} elif > 1.8.9 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+/*import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 //? if >= 1.21.10 {
@@ -106,52 +111,53 @@ import org.joml.Matrix4fc;
 import org.polyfrost.polynametag.api.NametagStyle;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 //~ if < 1.21.10 'feature.NameTagFeatureRenderer' -> 'entity.EntityRenderer'
 @Mixin(targets = "net.minecraft.client.renderer.feature.NameTagFeatureRenderer")
 public abstract class Mixin_WrapNametagRender {
-    @WrapOperation(
-        //? if >= 26.1 {
-        method = "renderTranslucent",
-        //?} elif >= 1.21.10 {
-        /^method = "render",
-        ^///?} else
-        //method = "renderNameTag",
-        at = @At(
-            value = "INVOKE",
-			//~ if < 26.1 'Matrix4fc' -> 'Matrix4f'
-			//~ if < 1.21.8 ')V' -> ')I'
-            target = "Lnet/minecraft/client/gui/Font;drawInBatch(Lnet/minecraft/network/chat/Component;FFIZLorg/joml/Matrix4fc;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/gui/Font$DisplayMode;II)V"
-        )
-    )
-    //~ if < 1.21.8 'void' -> 'int'
-    private void wrapNametagRender(
-        Font font,
+    //? if >= 26.1 {
+    @Unique
+    private static final String METHOD = "renderTranslucent";
+    //?} elif >= 1.21.10 {
+    /^@Unique
+    private static final String METHOD = "render";
+    ^///?} else {
+    /^@Unique
+    private static final String METHOD = "renderNameTag";
+    ^///?}
+
+    @Unique
+    //~ if < 26.1 'Matrix4fc' -> 'Matrix4f'
+    //~ if < 1.21.8 ')V' -> ')I'
+    private static final String DRAW = "Lnet/minecraft/client/gui/Font;drawInBatch(Lnet/minecraft/network/chat/Component;FFIZLorg/joml/Matrix4fc;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/gui/Font$DisplayMode;II)V";
+
+    @ModifyArg(method = METHOD, at = @At(value = "INVOKE", target = DRAW), index = 8)
+    private int polynametag$background(
         Component text,
         float x,
         float y,
         int color,
         boolean shadow,
-		//~ if < 26.1 'Matrix4fc' -> 'Matrix4f'
+        //~ if < 26.1 'Matrix4fc' -> 'Matrix4f'
         Matrix4fc matrix,
         MultiBufferSource bufferSource,
         Font.DisplayMode displayMode,
         int backgroundColor,
-        int packedLightCoords,
-        //~ if < 1.21.8 'Void' -> 'Integer'
-        Operation<Void> original
+        int packedLightCoords
         //? if >= 1.21.10 {
         , @Local SubmitNodeStorage.NameTagSubmit submit
         //?}
     ) {
-        boolean seeThrough = displayMode == Font.DisplayMode.SEE_THROUGH;
-        NametagStyle style = NametagRenderer.resolve(color, shadow, backgroundColor, seeThrough, x, y, -2.0F * x);
         //? if >= 1.21.10 {
         boolean yielded = ((BackgroundYieldHolder) (Object) submit).polynametag$backgroundYielded();
         //?} else
         //boolean yielded = NametagRenderer.getBackgroundYielded();
-        if (style.getOwnBackground() && !yielded) {
+        boolean seeThrough = displayMode == Font.DisplayMode.SEE_THROUGH;
+        NametagStyle style = yielded ? null : NametagRenderer.ownBackgroundStyle(color, backgroundColor, seeThrough, x, y);
+        if (style != null) {
             RenderType type;
             //~ if < 1.21.11 'RenderTypes' -> 'RenderType'
             type = seeThrough ? RenderTypes.textBackgroundSeeThrough() : RenderTypes.textBackground();
@@ -166,105 +172,97 @@ public abstract class Mixin_WrapNametagRender {
                     .setLight(packedLightCoords);
             }
         }
+        return NametagRenderer.vanillaBackgroundColor(backgroundColor);
+    }
 
-        //~ if < 1.21.8 'original.call(' -> 'return original.call('
-        original.call(
-            font,
-            text,
-            x,
-            style.getTextY(),
-            style.getTextColor(),
-            style.getTextShadow(),
-            matrix,
-            bufferSource,
-            displayMode,
-            NametagRenderer.vanillaBackgroundColor(style),
-            packedLightCoords
-        );
+    @ModifyArg(method = METHOD, at = @At(value = "INVOKE", target = DRAW), index = 2)
+    private float polynametag$textY(float y) {
+        return NametagRenderer.translateY(y);
+    }
+
+    @ModifyArg(method = METHOD, at = @At(value = "INVOKE", target = DRAW), index = 3)
+    private int polynametag$textColor(int color) {
+        return NametagRenderer.textColor(color);
+    }
+
+    @ModifyArg(method = METHOD, at = @At(value = "INVOKE", target = DRAW), index = 4)
+    private boolean polynametag$textShadow(boolean shadow) {
+        return NametagRenderer.textShadow(shadow);
     }
 }
 *///?} else {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.world.entity.Entity;
-import org.polyfrost.polynametag.api.NametagStyle;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.polyfrost.polynametag.client.PolyNametagConfig;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(targets = "net.minecraft.client.renderer.entity.EntityRenderer")
 public abstract class Mixin_WrapNametagRender {
-    @WrapOperation(
-        method = "renderNameTag(Lnet/minecraft/world/entity/Entity;Ljava/lang/String;DDDI)V",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/render/TextRenderer;draw(Ljava/lang/String;III)I",
-            ordinal = 0
-        )
-    )
-    private int wrapNametagRender(TextRenderer font, String str, int x, int y, int color, Operation<Integer> original) {
-        if (!PolyNametagConfig.isEnabled()) {
-            return original.call(font, str, x, y, color);
-        }
-        NametagStyle style = NametagRenderer.resolve(color, false, NametagRenderer.LEGACY_BACKGROUND, true, x, y, -2.0F * x);
-        return polynametag$drawStyled(font, str, x, y, style, original, false);
+    @Shadow
+    public abstract TextRenderer getTextRenderer();
+
+    @Unique
+    private static final String POLYNAMETAG$RENDER = "renderNameTag(Lnet/minecraft/world/entity/Entity;Ljava/lang/String;DDDI)V";
+
+    @Unique
+    private static final String POLYNAMETAG$DRAW = "Lnet/minecraft/client/render/TextRenderer;draw(Ljava/lang/String;III)I";
+
+    @Unique
+    private boolean polynametag$translated;
+
+    @ModifyArg(method = POLYNAMETAG$RENDER, at = @At(value = "INVOKE", target = POLYNAMETAG$DRAW, ordinal = 0), index = 3)
+    private int polynametag$styleText(String str, int x, int y, int color) {
+        return polynametag$beginStyled(str, x, y, color, false);
     }
 
-    @WrapOperation(
-        method = "renderNameTag(Lnet/minecraft/world/entity/Entity;Ljava/lang/String;DDDI)V",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/render/TextRenderer;draw(Ljava/lang/String;III)I",
-            ordinal = 1
-        )
-    )
-    private int wrapOpaqueNametagRender(TextRenderer font, String str, int x, int y, int color, Operation<Integer> original) {
-        if (!PolyNametagConfig.isEnabled()) {
-            return original.call(font, str, x, y, color);
+    @ModifyArg(method = POLYNAMETAG$RENDER, at = @At(value = "INVOKE", target = POLYNAMETAG$DRAW, ordinal = 1), index = 3)
+    private int polynametag$styleOpaqueText(String str, int x, int y, int color, @Local(argsOnly = true) Entity entity) {
+        if (NametagRenderer.lowersSneakingNametag(entity)) {
+            return color;
         }
-        NametagStyle style = NametagRenderer.resolve(color, false, 0, false, x, y, -2.0F * x);
-        return polynametag$drawStyled(font, str, x, y, style, original, true);
+        return polynametag$beginStyled(str, x, y, color, true);
+    }
+
+    @Inject(method = POLYNAMETAG$RENDER, at = @At(value = "INVOKE", target = POLYNAMETAG$DRAW, shift = At.Shift.AFTER))
+    private void polynametag$endStyled(CallbackInfo ci) {
+        if (polynametag$translated) {
+            polynametag$translated = false;
+            GlStateManager.popMatrix();
+        }
     }
 
     @Unique
-    private static int polynametag$drawStyled(
-        TextRenderer font,
-        String str,
-        int x,
-        int y,
-        NametagStyle style,
-        Operation<Integer> original,
-        boolean writesDepth
-    ) {
-        float dy = style.getTextY() - y;
-        boolean moved = dy != 0.0F;
-        if (moved) {
+    private int polynametag$beginStyled(String str, int x, int y, int color, boolean writesDepth) {
+        if (!PolyNametagConfig.isEnabled()) {
+            return color;
+        }
+        float dy = NametagRenderer.translateY(y) - y;
+        if (dy != 0.0F) {
+            polynametag$translated = true;
             GlStateManager.pushMatrix();
             GlStateManager.translatef(0.0F, dy, 0.0F);
         }
-        try {
-            int textColor = style.getTextColor();
-            if (style.getTextShadow()) {
-                if (writesDepth) GlStateManager.depthMask(false);
-                GlStateManager.enableAlphaTest();
-                TextRendererInvoker invoker = (TextRendererInvoker) font;
-                invoker.polynametag$reset();
-                invoker.polynametag$drawLayer(str, x + 1.0F, y + 1.0F, textColor, true);
-                if (writesDepth) GlStateManager.depthMask(true);
-            }
-            return original.call(font, str, x, y, textColor);
-        } finally {
-            if (moved) GlStateManager.popMatrix();
+        int textColor = NametagRenderer.textColor(color);
+        if (NametagRenderer.textShadow(false)) {
+            if (writesDepth) GlStateManager.depthMask(false);
+            GlStateManager.enableAlphaTest();
+            TextRendererInvoker invoker = (TextRendererInvoker) getTextRenderer();
+            invoker.polynametag$reset();
+            invoker.polynametag$drawLayer(str, x + 1.0F, y + 1.0F, textColor, true);
+            if (writesDepth) GlStateManager.depthMask(true);
         }
+        return textColor;
     }
 
     @ModifyExpressionValue(
