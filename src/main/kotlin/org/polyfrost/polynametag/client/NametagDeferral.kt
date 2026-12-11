@@ -3,6 +3,13 @@ package org.polyfrost.polynametag.client
 //? if > 1.8.9 && < 26.2 {
 /*import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.pipeline.TextureTarget
+//? if >= 1.21.8 {
+import com.mojang.blaze3d.systems.RenderSystem
+//?} else {
+/*import com.mojang.blaze3d.platform.GlStateManager
+import org.lwjgl.opengl.GL11
+import org.lwjgl.opengl.GL30
+*///?}
 import com.mojang.blaze3d.vertex.ByteBufferBuilder
 import com.mojang.blaze3d.vertex.VertexConsumer
 import net.minecraft.client.Minecraft
@@ -18,7 +25,6 @@ object NametagDeferral {
     private val seeThroughSource by lazy { DeferredSource() }
     private val normalSource by lazy { DeferredSource() }
     private var opaqueDepth: TextureTarget? = null
-    private var savedDepth: TextureTarget? = null
     private var inLevel = false
     private var pending = false
     private var depthCaptured = false
@@ -75,7 +81,6 @@ object NametagDeferral {
         }
 
         pending = false
-        val main = Minecraft.getInstance().mainRenderTarget
         val opaque = opaqueDepth
         if (!depthCaptured || opaque == null) {
             endBatches()
@@ -83,14 +88,32 @@ object NametagDeferral {
         }
 
         depthCaptured = false
-        val saved = copyDepth(savedDepth, main, "PolyNametag Saved Depth")
-        savedDepth = saved
-        main.copyDepthFrom(opaque)
-        bindMain(main)
-        endBatches()
-        main.copyDepthFrom(saved)
-        bindMain(main)
+        //? if >= 1.21.8 {
+        val previous = RenderSystem.outputDepthTextureOverride
+        RenderSystem.outputDepthTextureOverride = opaque.depthTextureView
+        try {
+            endBatches()
+        } finally {
+            RenderSystem.outputDepthTextureOverride = previous
+        }
+        //?} else {
+        /*val main = Minecraft.getInstance().mainRenderTarget
+        attachDepth(main, opaque.depthTextureId)
+        try {
+            endBatches()
+        } finally {
+            attachDepth(main, main.depthTextureId)
+            main.bindWrite(false)
+        }
+        *///?}
     }
+
+    //? if < 1.21.8 {
+    /*private fun attachDepth(main: RenderTarget, texture: Int) {
+        GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, main.frameBufferId)
+        GlStateManager._glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_ATTACHMENT, GL11.GL_TEXTURE_2D, texture, 0)
+    }
+    *///?}
 
     private fun endBatches() {
         seeThroughSource.bufferSource.endBatch()
