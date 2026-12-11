@@ -1,12 +1,11 @@
 package org.polyfrost.polynametag.mixin.client;
 
 //? if >= 26.3 {
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.feature.TextFeatureRenderer;
+import net.minecraft.util.FormattedCharSequence;
+import org.polyfrost.polynametag.api.NametagStyle;
 import org.polyfrost.polynametag.client.NametagRenderer;
-import org.polyfrost.polynametag.client.NametagStyleHolder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,49 +14,42 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(targets = "net.minecraft.client.renderer.SubmitNodeCollection")
 public abstract class Mixin_WrapNametagRender {
     @Unique
-    private static final String TEXT_INIT = "Lnet/minecraft/client/renderer/feature/TextFeatureRenderer$Content$Text;<init>(FFLnet/minecraft/util/FormattedCharSequence;ZIII)V";
+    private static final String POLYNAMETAG$TEXT_INIT = "Lnet/minecraft/client/renderer/feature/TextFeatureRenderer$Content$Text;<init>(FFLnet/minecraft/util/FormattedCharSequence;ZIII)V";
 
-    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = TEXT_INIT), index = 1)
+    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = POLYNAMETAG$TEXT_INIT), index = 1)
     private static float polynametag$textY(float y) {
         return NametagRenderer.translateY(y);
     }
 
-    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = TEXT_INIT), index = 3)
-    private static boolean polynametag$textShadow(boolean dropShadow, @Local(argsOnly = true) Font.DisplayMode displayMode) {
+    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = POLYNAMETAG$TEXT_INIT), index = 3)
+    private static boolean polynametag$textShadow(boolean dropShadow, @Local(name = "displayMode", argsOnly = true) Font.DisplayMode displayMode) {
         return displayMode == Font.DisplayMode.SEE_THROUGH ? dropShadow : NametagRenderer.textShadow(dropShadow);
     }
 
-    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = TEXT_INIT), index = 4)
+    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = POLYNAMETAG$TEXT_INIT), index = 4)
     private static int polynametag$textColor(int color) {
         return NametagRenderer.textColor(color);
     }
 
-    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = TEXT_INIT), index = 5)
+    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = POLYNAMETAG$TEXT_INIT), index = 5)
     private static int polynametag$backgroundColor(int backgroundColor) {
         return NametagRenderer.vanillaBackgroundColor(backgroundColor);
     }
 
-    @ModifyExpressionValue(
-        method = "nameTag",
-        at = @At(
-            value = "NEW",
-            target = "(FFLnet/minecraft/util/FormattedCharSequence;ZIII)Lnet/minecraft/client/renderer/feature/TextFeatureRenderer$Content$Text;"
-        )
-    )
-    private static TextFeatureRenderer.Content.Text polynametag$markNametag(
-        TextFeatureRenderer.Content.Text text,
-        @Local(argsOnly = true, ordinal = 0) float x,
-        @Local(argsOnly = true, ordinal = 1) float y,
-        @Local(argsOnly = true, ordinal = 1) int color,
-        @Local(argsOnly = true, ordinal = 2) int backgroundColor,
-        @Local(argsOnly = true) Font.DisplayMode displayMode
+    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = POLYNAMETAG$TEXT_INIT), index = 2)
+    private static FormattedCharSequence polynametag$markText(
+        FormattedCharSequence text,
+        @Local(name = "x", argsOnly = true) float x,
+        @Local(name = "y", argsOnly = true) float y,
+        @Local(name = "color", argsOnly = true) int color,
+        @Local(name = "backgroundColor", argsOnly = true) int backgroundColor,
+        @Local(name = "displayMode", argsOnly = true) Font.DisplayMode displayMode
     ) {
-        if (!NametagRenderer.getBackgroundYielded()) {
-            ((NametagStyleHolder) (Object) text).polynametag$setStyle(
-                NametagRenderer.ownBackgroundStyle(color, backgroundColor, displayMode == Font.DisplayMode.SEE_THROUGH, x, y)
-            );
+        if (NametagRenderer.getBackgroundYielded()) {
+            return text;
         }
-        return text;
+        NametagStyle style = NametagRenderer.ownBackgroundStyle(color, backgroundColor, displayMode == Font.DisplayMode.SEE_THROUGH, x, y);
+        return style == null ? text : NametagRenderer.markNametagText(text, style);
     }
 }
 //?} elif = 26.2 {
@@ -70,24 +62,24 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(targets = "net.minecraft.client.renderer.feature.NameTagFeatureRenderer")
 public abstract class Mixin_WrapNametagRender {
     @Unique
-    private static final String PREPARE_TEXT = "Lnet/minecraft/client/gui/Font;prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;";
+    private static final String POLYNAMETAG$PREPARE_TEXT = "Lnet/minecraft/client/gui/Font;prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;";
 
-    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = PREPARE_TEXT), index = 2)
+    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = POLYNAMETAG$PREPARE_TEXT), index = 2)
     private static float polynametag$textY(float y) {
         return NametagRenderer.translateY(y);
     }
 
-    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = PREPARE_TEXT), index = 3)
+    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = POLYNAMETAG$PREPARE_TEXT), index = 3)
     private static int polynametag$textColor(int color) {
         return NametagRenderer.textColor(color);
     }
 
-    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = PREPARE_TEXT), index = 4)
+    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = POLYNAMETAG$PREPARE_TEXT), index = 4)
     private static boolean polynametag$textShadow(boolean dropShadow) {
         return NametagRenderer.textShadow(dropShadow);
     }
 
-    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = PREPARE_TEXT), index = 6)
+    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = POLYNAMETAG$PREPARE_TEXT), index = 6)
     private static int polynametag$backgroundColor(int backgroundColor) {
         return NametagRenderer.vanillaBackgroundColor(backgroundColor);
     }

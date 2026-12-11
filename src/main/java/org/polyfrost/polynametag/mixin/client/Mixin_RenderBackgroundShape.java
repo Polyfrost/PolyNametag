@@ -7,7 +7,6 @@ import net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer;
 import net.minecraft.client.renderer.feature.TextFeatureRenderer;
 import org.polyfrost.polynametag.api.NametagStyle;
 import org.polyfrost.polynametag.client.NametagRenderer;
-import org.polyfrost.polynametag.client.NametagStyleHolder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -31,8 +30,8 @@ public abstract class Mixin_RenderBackgroundShape
             if (!(submit.content() instanceof TextFeatureRenderer.Content.Text text)) {
                 continue;
             }
-            NametagStyle style = ((NametagStyleHolder) (Object) text).polynametag$style();
-            if (style == null || !style.getOwnBackground()) {
+            NametagStyle style = NametagRenderer.nametagStyle(text.string());
+            if (style == null) {
                 continue;
             }
 

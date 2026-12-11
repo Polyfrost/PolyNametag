@@ -10,6 +10,10 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.TextColor
 //?}
+//? if >= 26.3 {
+import net.minecraft.util.FormattedCharSequence
+import net.minecraft.util.FormattedCharSink
+//?}
 import net.minecraft.world.entity.Entity
 //? if > 1.8.9 {
 import net.minecraft.world.entity.Display
@@ -293,6 +297,23 @@ object NametagRenderer {
         }
         return stripColor(original)
     }
+    //?}
+
+    //? if >= 26.3 {
+    // 26.3 renders nametags through TextFeatureRenderer, which is shared with signs, text displays and map
+    // labels, so nametag text is wrapped on submission to stay identifiable once it reaches the renderer
+    private class NametagText(
+        private val delegate: FormattedCharSequence,
+        val style: NametagStyle,
+    ) : FormattedCharSequence {
+        override fun accept(sink: FormattedCharSink): Boolean = delegate.accept(sink)
+    }
+
+    @JvmStatic
+    fun markNametagText(text: FormattedCharSequence, style: NametagStyle): FormattedCharSequence = NametagText(text, style)
+
+    @JvmStatic
+    fun nametagStyle(text: FormattedCharSequence): NametagStyle? = (text as? NametagText)?.style
     //?}
 
     //? if > 1.8.9 {
