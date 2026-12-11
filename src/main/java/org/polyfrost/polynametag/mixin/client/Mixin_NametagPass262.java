@@ -223,9 +223,11 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.framegraph.FramePass;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.resource.ResourceHandle;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.renderer.GameRenderer;
@@ -243,7 +245,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LevelRenderer.class)
@@ -251,14 +252,14 @@ public abstract class Mixin_NametagPass262 {
     @Shadow @Final private LevelTargetBundle targets;
     @Shadow @Final private GameRenderer gameRenderer;
 
-    @Unique private TextureTarget polynametag$opaqueDepth;
+    @Unique private GpuTexture polynametag$opaqueDepth;
+    @Unique private GpuTextureView polynametag$opaqueDepthView;
     @Unique private boolean polynametag$captureDepth;
     @Unique private boolean polynametag$depthCaptured;
 
     @Inject(
         method = "lambda$addMainPass$0",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;renderGroup(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;Lcom/mojang/blaze3d/textures/GpuSampler;)V"),
-        slice = @Slice(from = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;TRANSLUCENT:Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;"))
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;executeSolid()V", shift = At.Shift.AFTER)
     )
     private void polynametag$captureOpaqueDepth(CallbackInfo ci) {
         // Fabulous keeps translucents out of main's depth, so no copy is needed
@@ -271,19 +272,38 @@ public abstract class Mixin_NametagPass262 {
             return;
         }
 
-        if (polynametag$opaqueDepth == null) {
-            polynametag$opaqueDepth = new TextureTarget("PolyNametag Opaque Depth", main.width, main.height, true, GpuFormat.RGBA8_UNORM);
-        } else if (polynametag$opaqueDepth.width != main.width || polynametag$opaqueDepth.height != main.height) {
-            polynametag$opaqueDepth.resize(main.width, main.height);
+        if (polynametag$opaqueDepth == null || polynametag$opaqueDepth.getWidth(0) != main.width || polynametag$opaqueDepth.getHeight(0) != main.height) {
+            polynametag$destroyOpaqueDepth();
+            GpuDevice device = RenderSystem.getDevice();
+            polynametag$opaqueDepth = device.createTexture(
+                () -> "PolyNametag Opaque Depth",
+                GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_RENDER_ATTACHMENT,
+                GpuFormat.D32_FLOAT,
+                main.width,
+                main.height,
+                1,
+                1
+            );
+            polynametag$opaqueDepthView = device.createTextureView(polynametag$opaqueDepth);
         }
-        NametagRect.copyDepth(main.getDepthTexture(), polynametag$opaqueDepth.getDepthTexture());
+        NametagRect.copyDepth(main.getDepthTexture(), polynametag$opaqueDepth);
         polynametag$depthCaptured = true;
     }
 
     @Inject(method = "close", at = @At("TAIL"))
     private void polynametag$closeOpaqueDepth(CallbackInfo ci) {
+        polynametag$destroyOpaqueDepth();
+        NametagRect.clearCache();
+    }
+
+    @Unique
+    private void polynametag$destroyOpaqueDepth() {
+        if (polynametag$opaqueDepthView != null) {
+            polynametag$opaqueDepthView.close();
+            polynametag$opaqueDepthView = null;
+        }
         if (polynametag$opaqueDepth != null) {
-            polynametag$opaqueDepth.destroyBuffers();
+            polynametag$opaqueDepth.close();
             polynametag$opaqueDepth = null;
         }
     }
@@ -314,15 +334,20 @@ public abstract class Mixin_NametagPass262 {
             groups.putAll(deferred);
             RenderSystem.setShaderFog(fog);
             RenderTarget main = mainTarget.get();
+            GpuTextureView previousColor = RenderSystem.outputColorTextureOverride;
+            GpuTextureView previousDepth = RenderSystem.outputDepthTextureOverride;
             RenderSystem.outputColorTextureOverride = main.getColorTextureView();
-            RenderSystem.outputDepthTextureOverride = polynametag$depthCaptured ? polynametag$opaqueDepth.getDepthTextureView() : main.getDepthTextureView();
+            RenderSystem.outputDepthTextureOverride = polynametag$depthCaptured ? polynametag$opaqueDepthView : main.getDepthTextureView();
             polynametag$depthCaptured = false;
-            FeatureFrameContext context = accessor.polynametag$getContext();
-            for (FeatureRenderPhase<?> phase : deferred.keySet()) {
-                accessor.polynametag$executePhase(phase, context);
+            try {
+                FeatureFrameContext context = accessor.polynametag$getContext();
+                for (FeatureRenderPhase<?> phase : deferred.keySet()) {
+                    accessor.polynametag$executePhase(phase, context);
+                }
+            } finally {
+                RenderSystem.outputColorTextureOverride = previousColor;
+                RenderSystem.outputDepthTextureOverride = previousDepth;
             }
-            RenderSystem.outputColorTextureOverride = null;
-            RenderSystem.outputDepthTextureOverride = null;
         });
     }
 

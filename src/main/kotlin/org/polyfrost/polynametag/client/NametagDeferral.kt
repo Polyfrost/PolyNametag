@@ -2,12 +2,15 @@ package org.polyfrost.polynametag.client
 
 //? if > 1.8.9 && < 26.2 {
 /*import com.mojang.blaze3d.pipeline.RenderTarget
-import com.mojang.blaze3d.pipeline.TextureTarget
 //? if >= 1.21.11 {
 import com.mojang.blaze3d.systems.RenderSystem
+import com.mojang.blaze3d.textures.GpuTexture
+import com.mojang.blaze3d.textures.GpuTextureView
+import com.mojang.blaze3d.textures.TextureFormat
 import net.minecraft.client.renderer.rendertype.RenderType
 //?} else {
-/*import com.mojang.blaze3d.platform.GlStateManager
+/*import com.mojang.blaze3d.pipeline.TextureTarget
+import com.mojang.blaze3d.platform.GlStateManager
 import net.minecraft.client.renderer.RenderType
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL30
@@ -24,15 +27,16 @@ import org.joml.Vector3f
 object NametagDeferral {
     private const val BUFFER_SIZE = 1 shl 12
 
-    private val seeThroughSource by lazy { DeferredSource(trackBounds = false) }
-    private val normalSource by lazy { DeferredSource(trackBounds = true) }
-    private var opaqueDepth: TextureTarget? = null
+    private var seeThroughSource: DeferredSource? = null
+    private var normalSource: DeferredSource? = null
+    //? if >= 1.21.11 {
+    private var opaqueDepth: GpuTexture? = null
+    private var opaqueDepthView: GpuTextureView? = null
+    //?} else
+    //private var opaqueDepth: TextureTarget? = null
     private var inLevel = false
     private var pending = false
     private var depthCaptured = false
-
-    @JvmStatic
-    fun isActive(): Boolean = inLevel
 
     @JvmStatic
     fun beginLevel(projection: Matrix4fc) {
@@ -50,16 +54,32 @@ object NametagDeferral {
     }
 
     @JvmStatic
+    fun close() {
+        seeThroughSource?.close()
+        seeThroughSource = null
+        normalSource?.close()
+        normalSource = null
+        //? if >= 1.21.11 {
+        destroyOpaqueDepth()
+        NametagRect.clearCache()
+        //?} else {
+        /*opaqueDepth?.destroyBuffers()
+        opaqueDepth = null
+        *///?}
+    }
+
+    @JvmStatic
     fun redirect(original: MultiBufferSource, seeThrough: Boolean): MultiBufferSource {
         if (!inLevel) {
             return original
         }
 
         pending = true
-        if (!seeThrough) {
-            NametagRect.prepareView()
+        if (seeThrough) {
+            return seeThroughSource ?: DeferredSource(trackBounds = false).also { seeThroughSource = it }
         }
-        return if (seeThrough) seeThroughSource else normalSource
+        NametagRect.prepareView()
+        return normalSource ?: DeferredSource(trackBounds = true).also { normalSource = it }
     }
 
     @JvmStatic
@@ -80,8 +100,7 @@ object NametagDeferral {
             return
         }
 
-        opaqueDepth = copyDepth(opaqueDepth, main, "PolyNametag Opaque Depth")
-        bindMain(main)
+        copyDepth(main)
         depthCaptured = true
     }
 
@@ -92,23 +111,30 @@ object NametagDeferral {
         }
 
         pending = false
-        val opaque = opaqueDepth
-        if (!depthCaptured || opaque == null) {
+        //? if >= 1.21.11 {
+        val view = opaqueDepthView
+        if (!depthCaptured || view == null) {
             endBatches()
             return
         }
 
         depthCaptured = false
-        //? if >= 1.21.11 {
         val previous = RenderSystem.outputDepthTextureOverride
-        RenderSystem.outputDepthTextureOverride = opaque.depthTextureView
+        RenderSystem.outputDepthTextureOverride = view
         try {
             endBatches()
         } finally {
             RenderSystem.outputDepthTextureOverride = previous
         }
         //?} else {
-        /*val main = Minecraft.getInstance().mainRenderTarget
+        /*val opaque = opaqueDepth
+        if (!depthCaptured || opaque == null) {
+            endBatches()
+            return
+        }
+
+        depthCaptured = false
+        val main = Minecraft.getInstance().mainRenderTarget
         attachDepth(main, opaque.depthTextureId)
         try {
             endBatches()
@@ -119,7 +145,14 @@ object NametagDeferral {
         *///?}
     }
 
-    //? if < 1.21.11 {
+    //? if >= 1.21.11 {
+    private fun destroyOpaqueDepth() {
+        opaqueDepthView?.close()
+        opaqueDepthView = null
+        opaqueDepth?.close()
+        opaqueDepth = null
+    }
+    //?} else {
     /*private fun attachDepth(main: RenderTarget, texture: Int) {
         GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, main.frameBufferId)
         GlStateManager._glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_ATTACHMENT, GL11.GL_TEXTURE_2D, texture, 0)
@@ -127,22 +160,35 @@ object NametagDeferral {
     *///?}
 
     private fun endBatches() {
-        seeThroughSource.bufferSource.endBatch()
-        normalSource.bufferSource.endBatch()
+        seeThroughSource?.bufferSource?.endBatch()
+        normalSource?.bufferSource?.endBatch()
     }
 
-    private fun copyDepth(existing: TextureTarget?, main: RenderTarget, label: String): TextureTarget {
-        val target = existing ?: createTarget(label, main.width, main.height)
-        if (target.width != main.width || target.height != main.height) {
-            //? if >= 1.21.11 {
-            target.resize(main.width, main.height)
-            //?} else
-            /*target.resize(main.width, main.height, Minecraft.ON_OSX)*/
-        }
+    private fun copyDepth(main: RenderTarget) {
         //? if >= 1.21.11 {
-        NametagRect.copyDepth(main.depthTexture!!, target.depthTexture!!)
+        var texture = opaqueDepth
+        if (texture == null || texture.getWidth(0) != main.width || texture.getHeight(0) != main.height) {
+            destroyOpaqueDepth()
+            val device = RenderSystem.getDevice()
+            texture = device.createTexture(
+                { "PolyNametag Opaque Depth" },
+                GpuTexture.USAGE_COPY_DST or GpuTexture.USAGE_RENDER_ATTACHMENT,
+                TextureFormat.DEPTH32,
+                main.width,
+                main.height,
+                1,
+                1
+            )
+            opaqueDepth = texture
+            opaqueDepthView = device.createTextureView(texture)
+        }
+        NametagRect.copyDepth(main.depthTexture!!, texture)
         //?} else {
-        /*val x0 = NametagRect.x
+        /*val target = opaqueDepth ?: TextureTarget(main.width, main.height, true, Minecraft.ON_OSX).also { opaqueDepth = it }
+        if (target.width != main.width || target.height != main.height) {
+            target.resize(main.width, main.height, Minecraft.ON_OSX)
+        }
+        val x0 = NametagRect.x
         val y0 = NametagRect.y
         val x1 = x0 + NametagRect.width
         val y1 = y0 + NametagRect.height
@@ -151,27 +197,16 @@ object NametagDeferral {
         GlStateManager._disableScissorTest()
         GlStateManager._glBlitFrameBuffer(x0, y0, x1, y1, x0, y0, x1, y1, GL11.GL_DEPTH_BUFFER_BIT, GL11.GL_NEAREST)
         GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, 0)
+        main.bindWrite(false)
         *///?}
-        return target
-    }
-
-    private fun createTarget(label: String, width: Int, height: Int): TextureTarget {
-        //? if >= 1.21.11 {
-        return TextureTarget(label, width, height, true)
-        //?} else
-        /*return TextureTarget(width, height, true, Minecraft.ON_OSX)*/
-    }
-
-    private fun bindMain(main: RenderTarget) {
-        //? if < 1.21.11
-        //main.bindWrite(false)
     }
 
     private class DeferredSource(private val trackBounds: Boolean) : MultiBufferSource {
         private val fixedBuffers = LinkedHashMap<RenderType, ByteBufferBuilder>()
         private val trackers = HashMap<RenderType, TrackingVertexConsumer>()
+        private val sharedBuffer = ByteBufferBuilder(0)
         val bufferSource: MultiBufferSource.BufferSource =
-            MultiBufferSource.immediateWithBuffers(fixedBuffers, ByteBufferBuilder(0))
+            MultiBufferSource.immediateWithBuffers(fixedBuffers, sharedBuffer)
 
         override fun getBuffer(type: RenderType): VertexConsumer {
             fixedBuffers.computeIfAbsent(type) { ByteBufferBuilder(BUFFER_SIZE) }
@@ -180,6 +215,14 @@ object NametagDeferral {
                 return buffer
             }
             return trackers.computeIfAbsent(type) { TrackingVertexConsumer() }.also { it.delegate = buffer }
+        }
+
+        fun close() {
+            bufferSource.endBatch()
+            fixedBuffers.values.forEach(ByteBufferBuilder::close)
+            fixedBuffers.clear()
+            trackers.clear()
+            sharedBuffer.close()
         }
     }
 

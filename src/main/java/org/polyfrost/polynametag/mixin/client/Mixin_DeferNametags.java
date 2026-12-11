@@ -1,7 +1,8 @@
 package org.polyfrost.polynametag.mixin.client;
 
 //? if > 1.8.9 && < 26.2 {
-/*import com.llamalad7.mixinextras.sugar.Local;
+/*//? if < 26.1
+//import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.LevelRenderer;
 //? if < 26.1
 //import org.joml.Matrix4f;
@@ -9,23 +10,12 @@ import org.polyfrost.polynametag.client.NametagDeferral;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//? if >= 1.21.11 {
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
-import com.mojang.blaze3d.framegraph.FramePass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.renderer.LevelTargetBundle;
-import org.spongepowered.asm.mixin.Final;
-import org.spongepowered.asm.mixin.Shadow;
+//? if >= 1.21.11
 import org.spongepowered.asm.mixin.injection.Slice;
-//?}
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LevelRenderer.class)
 public abstract class Mixin_DeferNametags {
-    //? if >= 1.21.11 {
-    @Shadow @Final private LevelTargetBundle targets;
-    //?}
 
     // 26.1 begins from GameRenderer, which holds the bobbed projection
     //? if < 26.1 {
@@ -40,6 +30,11 @@ public abstract class Mixin_DeferNametags {
         NametagDeferral.endLevel();
     }
 
+    @Inject(method = "close", at = @At("TAIL"))
+    private void polynametag$close(CallbackInfo ci) {
+        NametagDeferral.close();
+    }
+
     //? if >= 1.21.11 {
     @Inject(
         //~ if < 26.1 'lambda$addMainPass$0' -> 'method_62214'
@@ -51,18 +46,13 @@ public abstract class Mixin_DeferNametags {
         NametagDeferral.captureOpaqueDepth();
     }
 
-    @Inject(method = "addLateDebugPass", at = @At("HEAD"))
-    private void polynametag$addNametagPass(CallbackInfo ci, @Local(argsOnly = true) FrameGraphBuilder frame, @Local(argsOnly = true) GpuBufferSlice fog) {
-        if (!NametagDeferral.isActive()) {
-            return;
-        }
-
-        FramePass pass = frame.addPass("polynametag_nametags");
-        targets.main = pass.readsAndWrites(targets.main);
-        pass.executes(() -> {
-            RenderSystem.setShaderFog(fog);
-            NametagDeferral.flush();
-        });
+    @Inject(
+        //~ if < 26.1 'lambda$addLateDebugPass$0' -> 'method_75413'
+        method = "lambda$addLateDebugPass$0",
+        at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderFog(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V", shift = At.Shift.AFTER)
+    )
+    private void polynametag$drawNametags(CallbackInfo ci) {
+        NametagDeferral.flush();
     }
     //?} else {
     /^@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderType;translucent()Lnet/minecraft/client/renderer/RenderType;"))
