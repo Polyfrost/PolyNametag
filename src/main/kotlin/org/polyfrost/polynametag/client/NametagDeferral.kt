@@ -55,6 +55,13 @@ object NametagDeferral {
             return
         }
 
+        //? if >= 1.21.5 {
+        // Fabulous keeps translucents out of main's depth (before 1.21.5 its blit clears it instead)
+        if (Minecraft.useShaderTransparency()) {
+            return
+        }
+        //?}
+
         val main = Minecraft.getInstance().mainRenderTarget
         opaqueDepth = copyDepth(opaqueDepth, main, "PolyNametag Opaque Depth")
         bindMain(main)

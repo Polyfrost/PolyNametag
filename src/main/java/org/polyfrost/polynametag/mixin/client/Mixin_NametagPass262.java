@@ -43,7 +43,8 @@ public abstract class Mixin_NametagPass262 {
         slice = @Slice(from = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;TRANSLUCENT:Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;"))
     )
     private void polynametag$captureOpaqueDepth(CallbackInfo ci) {
-        if (!polynametag$captureDepth) {
+        // Fabulous keeps translucents out of main's depth, so no copy is needed
+        if (!polynametag$captureDepth || targets.translucent != null) {
             return;
         }
 
