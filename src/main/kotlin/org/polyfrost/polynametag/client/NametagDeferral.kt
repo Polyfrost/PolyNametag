@@ -1,10 +1,17 @@
 package org.polyfrost.polynametag.client
 
 //? if = 1.8.9 {
-/*object NametagDeferral {
+/*import dev.rdh.argentum.api.render.entity.NameTagBatching
+import net.fabricmc.loader.api.FabricLoader
+
+object NametagDeferral {
     private val queue = ArrayList<Runnable>()
     private var inLevel = false
     private var replaying = false
+    private val argentum = FabricLoader.getInstance().isModLoaded("argentum") &&
+        runCatching {
+            Class.forName("dev.rdh.argentum.api.render.entity.NameTagBatching", false, NametagDeferral::class.java.classLoader)
+        }.isSuccess
 
     @JvmStatic
     fun beginLevel() {
@@ -33,7 +40,7 @@ package org.polyfrost.polynametag.client
     fun replay() {
         replaying = true
         try {
-            queue.forEach(Runnable::run)
+            if (argentum) NameTagBatching.batch(queue) else queue.forEach(Runnable::run)
         } finally {
             queue.clear()
             replaying = false
