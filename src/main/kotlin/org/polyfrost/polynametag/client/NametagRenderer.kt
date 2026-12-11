@@ -7,8 +7,11 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.network.chat.Component
-import net.minecraft.network.chat.MutableComponent
+import net.minecraft.network.chat.FormattedText
+import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
+import net.minecraft.util.Unit
+import java.util.Optional
 //?}
 //? if >= 26.3 {
 import net.minecraft.util.FormattedCharSequence
@@ -48,6 +51,9 @@ object NametagRenderer {
     private const val OPAQUE_TEXT_ALPHA_BELOW = 0
     //?} else
     //private const val OPAQUE_TEXT_ALPHA_BELOW = 4
+
+    // Swapped for a reset because color codes also clear bold and italic
+    private val COLOR_CODE = Regex("§[0-9a-fA-F]")
 
     const val BACKGROUND_DEPTH = 0.01F
 
@@ -284,13 +290,27 @@ object NametagRenderer {
 
     //? if > 1.8.9 {
     @JvmStatic
-    fun overrideTextComponent(original: Component): Component {
+    fun overrideTextColor(original: Component): Component {
         if (!PolyNametagConfig.isEnabled || !PolyNametagConfig.overrideTextColor) {
             return original
         }
-        return stripColor(original)
+        val result = Component.empty()
+        //~ if < 26.4 'visitWithoutResult' -> 'visit'
+        original.visitWithoutResult(FormattedText.StyledContentConsumer<Unit> { style, text ->
+            result.append(Component.literal(COLOR_CODE.replace(text, "§r")).setStyle(style.withColor(null as TextColor?)))
+            Optional.empty()
+        }, Style.EMPTY)
+        return result
     }
-    //?}
+    //?} else {
+    /*@JvmStatic
+    fun overrideTextColor(original: String): String {
+        if (!PolyNametagConfig.isEnabled || !PolyNametagConfig.overrideTextColor) {
+            return original
+        }
+        return COLOR_CODE.replace(original, "§r")
+    }
+    *///?}
 
     //? if >= 26.3 {
     // 26.3 renders nametags through TextFeatureRenderer, which is shared with signs, text displays and map
@@ -307,17 +327,6 @@ object NametagRenderer {
 
     @JvmStatic
     fun nametagStyle(text: FormattedCharSequence): NametagStyle? = (text as? NametagText)?.style
-    //?}
-
-    //? if > 1.8.9 {
-    private fun stripColor(component: Component): Component {
-        val result: MutableComponent = MutableComponent.create(component.contents)
-            .setStyle(component.style.withColor(null as TextColor?))
-        for (sibling in component.siblings) {
-            result.append(stripColor(sibling))
-        }
-        return result
-    }
     //?}
 
     private fun backgroundColor(original: Int): Int {
