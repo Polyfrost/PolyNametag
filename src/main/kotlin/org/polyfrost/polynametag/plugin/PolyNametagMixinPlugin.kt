@@ -9,6 +9,8 @@ class PolyNametagMixinPlugin : IMixinConfigPlugin {
         //? if >= 26.3 {
         add("client.Mixin_RenderBackgroundShape")
         add("client.Mixin_WrapNametagRender")
+        add("client.Mixin_SeeThroughNametagOrder")
+        add("client.Mixin_SolidNametagPass")
         //?}
 
         //? if = 26.2 {
