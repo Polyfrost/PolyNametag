@@ -16,6 +16,7 @@ class PolyNametagMixinPlugin : IMixinConfigPlugin {
         add("client.Mixin_RenderBackgroundShape")
         add("client.Mixin_WrapNametagRender")
         add("client.Mixin_NametagPass262")
+        add("client.Mixin_NametagMatrices262")
         add("client.PreparedFrameAccessor262")
         *///?}
 
@@ -29,6 +30,10 @@ class PolyNametagMixinPlugin : IMixinConfigPlugin {
 
         //? if >= 1.21.10 && < 26.2 {
         /*add("client.Mixin_NametagSubmitYield")
+        *///?}
+
+        //? if = 26.1 {
+        /*add("client.Mixin_NametagMatrices262")
         *///?}
 
         //? if = 1.8.9 {

@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
+import org.polyfrost.polynametag.client.NametagRect;
 import org.polyfrost.polynametag.client.PolyNametagConfig;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -49,12 +50,16 @@ public abstract class Mixin_NametagPass262 {
         }
 
         RenderTarget main = gameRenderer.mainRenderTarget();
+        if (!NametagRect.compute(main.width, main.height)) {
+            return;
+        }
+
         if (polynametag$opaqueDepth == null) {
             polynametag$opaqueDepth = new TextureTarget("PolyNametag Opaque Depth", main.width, main.height, true, GpuFormat.RGBA8_UNORM);
         } else if (polynametag$opaqueDepth.width != main.width || polynametag$opaqueDepth.height != main.height) {
             polynametag$opaqueDepth.resize(main.width, main.height);
         }
-        polynametag$opaqueDepth.copyDepthFrom(main);
+        NametagRect.copyDepth(main.getDepthTexture(), polynametag$opaqueDepth.getDepthTexture());
         polynametag$depthCaptured = true;
     }
 

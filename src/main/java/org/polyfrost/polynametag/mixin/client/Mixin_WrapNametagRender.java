@@ -50,6 +50,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
 import net.minecraft.util.FormattedCharSequence;
 import org.polyfrost.polynametag.api.NametagStyle;
+import org.polyfrost.polynametag.client.BackgroundYieldHolder;
+import org.polyfrost.polynametag.client.NametagRect;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -64,16 +66,17 @@ public abstract class Mixin_WrapNametagRender {
         )
     )
     private static Font.PreparedText wrapNametagRender(Font font, FormattedCharSequence text, float x, float y, int originalColor, boolean drawShadow, boolean includeEmpty, int backgroundColor, Operation<Font.PreparedText> original, @Local(argsOnly = true) NameTagFeatureRenderer.Submit submit) {
+        boolean seeThrough = submit.displayMode() == Font.DisplayMode.SEE_THROUGH;
         NametagStyle style = NametagRenderer.resolve(
             originalColor,
             drawShadow,
             backgroundColor,
-            submit.displayMode() == Font.DisplayMode.SEE_THROUGH,
+            seeThrough,
             x,
             y,
             -2.0F * x
         );
-        return original.call(
+        Font.PreparedText prepared = original.call(
             font,
             text,
             x,
@@ -83,6 +86,11 @@ public abstract class Mixin_WrapNametagRender {
             includeEmpty,
             NametagRenderer.vanillaBackgroundColor(style)
         );
+        if (!seeThrough && NametagRect.isActive()) {
+            boolean yielded = ((BackgroundYieldHolder) (Object) submit).polynametag$backgroundYielded();
+            NametagRect.track(submit.pose(), yielded ? null : style, prepared.bounds());
+        }
+        return prepared;
     }
 }
 *///?} elif > 1.8.9 {
