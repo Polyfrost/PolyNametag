@@ -20,7 +20,7 @@ import net.minecraft.client.renderer.rendertype.RenderType
 /*import net.minecraft.client.renderer.RenderType*/
 
 object NametagDeferral {
-    private const val BUFFER_SIZE = 1 shl 16
+    private const val BUFFER_SIZE = 1 shl 12
 
     private val seeThroughSource by lazy { DeferredSource() }
     private val normalSource by lazy { DeferredSource() }
@@ -149,7 +149,7 @@ object NametagDeferral {
     private class DeferredSource : MultiBufferSource {
         private val fixedBuffers = LinkedHashMap<RenderType, ByteBufferBuilder>()
         val bufferSource: MultiBufferSource.BufferSource =
-            MultiBufferSource.immediateWithBuffers(fixedBuffers, ByteBufferBuilder(BUFFER_SIZE))
+            MultiBufferSource.immediateWithBuffers(fixedBuffers, ByteBufferBuilder(0))
 
         override fun getBuffer(type: RenderType): VertexConsumer {
             fixedBuffers.computeIfAbsent(type) { ByteBufferBuilder(BUFFER_SIZE) }
