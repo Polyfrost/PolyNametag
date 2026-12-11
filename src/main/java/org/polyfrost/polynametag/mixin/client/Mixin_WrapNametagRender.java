@@ -23,7 +23,7 @@ public abstract class Mixin_WrapNametagRender {
     )
     private static TextFeatureRenderer.Content.Text wrapNametagRender(float x, float y, FormattedCharSequence string, boolean dropShadow, int color, int backgroundColor, int outlineColor, Operation<TextFeatureRenderer.Content.Text> original, @Local(argsOnly = true) Font.DisplayMode displayMode) {
         NametagStyle style = NametagRenderer.resolve(
-            color,
+            NametagRenderer.textColorOverBackground(color),
             dropShadow,
             backgroundColor,
             displayMode == Font.DisplayMode.SEE_THROUGH,

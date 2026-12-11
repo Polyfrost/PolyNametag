@@ -291,6 +291,20 @@ object NametagRenderer {
         }
     }
 
+    //? if >= 26.3 {
+    // Use vanilla's 26.3+ text opacity formula to account for the background being drawn over text
+    @JvmStatic
+    fun textColorOverBackground(original: Int): Int {
+        val originalAlpha = original ushr 24
+        if (!PolyNametagConfig.isEnabled || !PolyNametagConfig.background || backgroundYielded || originalAlpha < VISIBLE_TEXT_ALPHA) {
+            return original
+        }
+        val backgroundAlpha = (PolyNametagConfig.backgroundColor.argb ushr 24) / 255.0F
+        val textAlpha = ((backgroundAlpha + 0.75F) * 0.5F * 255.0F).toInt()
+        return original.withAlpha(originalAlpha.coerceAtLeast(textAlpha))
+    }
+    //?}
+
     //? if > 1.8.9 {
     @JvmStatic
     fun overrideTextComponent(original: Component): Component {
