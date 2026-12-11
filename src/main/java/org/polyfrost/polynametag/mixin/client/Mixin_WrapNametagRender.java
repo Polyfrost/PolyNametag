@@ -1,88 +1,87 @@
 package org.polyfrost.polynametag.mixin.client;
 
 //? if >= 26.3 {
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.gui.Font;
 import net.minecraft.util.FormattedCharSequence;
 import org.polyfrost.polynametag.api.NametagStyle;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import net.minecraft.client.renderer.feature.TextFeatureRenderer;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(targets = "net.minecraft.client.renderer.SubmitNodeCollection")
 public abstract class Mixin_WrapNametagRender {
-    @WrapOperation(
-        method = "nameTag",
-        at = @At(
-            value = "NEW",
-            target = "(FFLnet/minecraft/util/FormattedCharSequence;ZIII)Lnet/minecraft/client/renderer/feature/TextFeatureRenderer$Content$Text;"
-        )
-    )
-    private static TextFeatureRenderer.Content.Text wrapNametagRender(float x, float y, FormattedCharSequence string, boolean dropShadow, int color, int backgroundColor, int outlineColor, Operation<TextFeatureRenderer.Content.Text> original, @Local(argsOnly = true) Font.DisplayMode displayMode) {
-        NametagStyle style = NametagRenderer.resolve(
-            NametagRenderer.textColorOverBackground(color),
-            dropShadow,
-            backgroundColor,
-            displayMode == Font.DisplayMode.SEE_THROUGH,
-            x,
-            y,
-            -2.0F * x
-        );
-        return original.call(
-            x,
-            style.getTextY(),
-            NametagRenderer.getBackgroundYielded() ? string : NametagRenderer.markNametagText(string, style),
-            style.getTextShadow(),
-            style.getTextColor(),
-            NametagRenderer.vanillaBackgroundColor(style),
-            outlineColor
-        );
+    @Unique
+    private static final String POLYNAMETAG$TEXT_INIT = "Lnet/minecraft/client/renderer/feature/TextFeatureRenderer$Content$Text;<init>(FFLnet/minecraft/util/FormattedCharSequence;ZIII)V";
+
+    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = POLYNAMETAG$TEXT_INIT), index = 1)
+    private static float polynametag$textY(float y) {
+        return NametagRenderer.translateY(y);
+    }
+
+    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = POLYNAMETAG$TEXT_INIT), index = 3)
+    private static boolean polynametag$textShadow(boolean dropShadow, @Local(name = "displayMode", argsOnly = true) Font.DisplayMode displayMode) {
+        return displayMode == Font.DisplayMode.SEE_THROUGH ? dropShadow : NametagRenderer.textShadow(dropShadow);
+    }
+
+    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = POLYNAMETAG$TEXT_INIT), index = 4)
+    private static int polynametag$textColor(int color) {
+        return NametagRenderer.textColor(NametagRenderer.textColorOverBackground(color));
+    }
+
+    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = POLYNAMETAG$TEXT_INIT), index = 5)
+    private static int polynametag$backgroundColor(int backgroundColor) {
+        return NametagRenderer.vanillaBackgroundColor(backgroundColor);
+    }
+
+    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = POLYNAMETAG$TEXT_INIT), index = 2)
+    private static FormattedCharSequence polynametag$markText(
+        FormattedCharSequence text,
+        @Local(name = "x", argsOnly = true) float x,
+        @Local(name = "y", argsOnly = true) float y,
+        @Local(name = "color", argsOnly = true) int color,
+        @Local(name = "backgroundColor", argsOnly = true) int backgroundColor,
+        @Local(name = "displayMode", argsOnly = true) Font.DisplayMode displayMode
+    ) {
+        if (NametagRenderer.getBackgroundYielded()) {
+            return text;
+        }
+        NametagStyle style = NametagRenderer.ownBackgroundStyle(NametagRenderer.textColorOverBackground(color), backgroundColor, displayMode == Font.DisplayMode.SEE_THROUGH, x, y);
+        return style == null ? text : NametagRenderer.markNametagText(text, style);
     }
 }
 //?} elif = 26.2 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
-import net.minecraft.util.FormattedCharSequence;
-import org.polyfrost.polynametag.api.NametagStyle;
-import org.polyfrost.polynametag.client.NametagRenderer;
+/*import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(targets = "net.minecraft.client.renderer.feature.NameTagFeatureRenderer")
 public abstract class Mixin_WrapNametagRender {
-    @WrapOperation(
-        method = "prepareText",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/Font;prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;"
-        )
-    )
-    private static Font.PreparedText wrapNametagRender(Font font, FormattedCharSequence text, float x, float y, int originalColor, boolean drawShadow, boolean includeEmpty, int backgroundColor, Operation<Font.PreparedText> original, @Local(argsOnly = true) NameTagFeatureRenderer.Submit submit) {
-        NametagStyle style = NametagRenderer.resolve(
-            originalColor,
-            drawShadow,
-            backgroundColor,
-            submit.displayMode() == Font.DisplayMode.SEE_THROUGH,
-            x,
-            y,
-            -2.0F * x
-        );
-        return original.call(
-            font,
-            text,
-            x,
-            style.getTextY(),
-            style.getTextColor(),
-            style.getTextShadow(),
-            includeEmpty,
-            NametagRenderer.vanillaBackgroundColor(style)
-        );
+    @Unique
+    private static final String POLYNAMETAG$PREPARE_TEXT = "Lnet/minecraft/client/gui/Font;prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;";
+
+    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = POLYNAMETAG$PREPARE_TEXT), index = 2)
+    private static float polynametag$textY(float y) {
+        return NametagRenderer.translateY(y);
+    }
+
+    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = POLYNAMETAG$PREPARE_TEXT), index = 3)
+    private static int polynametag$textColor(int color) {
+        return NametagRenderer.textColor(color);
+    }
+
+    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = POLYNAMETAG$PREPARE_TEXT), index = 4)
+    private static boolean polynametag$textShadow(boolean dropShadow) {
+        return NametagRenderer.textShadow(dropShadow);
+    }
+
+    @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = POLYNAMETAG$PREPARE_TEXT), index = 6)
+    private static int polynametag$backgroundColor(int backgroundColor) {
+        return NametagRenderer.vanillaBackgroundColor(backgroundColor);
     }
 }
 *///?} elif > 1.8.9 {
@@ -111,6 +110,7 @@ import org.spongepowered.asm.mixin.injection.At;
 //~ if < 1.21.10 'feature.NameTagFeatureRenderer' -> 'entity.EntityRenderer'
 @Mixin(targets = "net.minecraft.client.renderer.feature.NameTagFeatureRenderer")
 public abstract class Mixin_WrapNametagRender {
+    // PolyPlus wraps the same call on 1.21.1, so it has to see it before it is styled
     @WrapOperation(
         //? if >= 26.1 {
         method = "renderTranslucent",
@@ -178,7 +178,7 @@ public abstract class Mixin_WrapNametagRender {
             matrix,
             bufferSource,
             displayMode,
-            NametagRenderer.vanillaBackgroundColor(style),
+            NametagRenderer.vanillaBackgroundColor(backgroundColor),
             packedLightCoords
         );
     }
@@ -203,6 +203,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(targets = "net.minecraft.client.renderer.entity.EntityRenderer")
 public abstract class Mixin_WrapNametagRender {
+    // PolyPlus wraps the same call, so it has to see it before it is styled
     @WrapOperation(
         method = "renderNameTag(Lnet/minecraft/world/entity/Entity;Ljava/lang/String;DDDI)V",
         at = @At(

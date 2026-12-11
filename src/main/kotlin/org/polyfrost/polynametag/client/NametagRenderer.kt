@@ -144,9 +144,6 @@ object NametagRenderer {
     }
 
     @JvmStatic
-    fun vanillaBackgroundColor(style: NametagStyle): Int = if (style.ownBackground) 0 else style.backgroundColor
-
-    @JvmStatic
     fun showsOwnNametag(): Boolean = PolyNametagConfig.isEnabled && PolyNametagConfig.isShowOwnNametag
 
     @JvmStatic
@@ -251,7 +248,8 @@ object NametagRenderer {
         return o
     }
 
-    private fun textColor(original: Int): Int {
+    @JvmStatic
+    fun textColor(original: Int): Int {
         if (!PolyNametagConfig.isEnabled) {
             return original
         }
@@ -329,6 +327,24 @@ object NametagRenderer {
     fun nametagStyle(text: FormattedCharSequence): NametagStyle? = (text as? NametagText)?.style
     //?}
 
+    //? if > 1.8.9 {
+    private fun ownsBackground(background: Int): Boolean = useCustomBackground() && (background ushr 24) != 0
+
+    @JvmStatic
+    fun vanillaBackgroundColor(vanillaBackground: Int): Int {
+        val background = backgroundColor(vanillaBackground)
+        return if (ownsBackground(background)) 0 else background
+    }
+
+    @JvmStatic
+    fun ownBackgroundStyle(color: Int, vanillaBackground: Int, seeThrough: Boolean, x: Float, y: Float): NametagStyle? {
+        if (!ownsBackground(backgroundColor(vanillaBackground))) {
+            return null
+        }
+        return resolve(color, false, vanillaBackground, seeThrough, x, y, -2.0F * x)
+    }
+    //?}
+
     private fun backgroundColor(original: Int): Int {
         if (!PolyNametagConfig.isEnabled) {
             return original
@@ -347,7 +363,8 @@ object NametagRenderer {
         }
     }
 
-    private fun translateY(original: Float): Float {
+    @JvmStatic
+    fun translateY(original: Float): Float {
         if (!PolyNametagConfig.isEnabled) {
             return original
         }
@@ -355,7 +372,8 @@ object NametagRenderer {
         return original - PolyNametagConfig.heightOffset
     }
 
-    private fun textShadow(original: Boolean): Boolean {
+    @JvmStatic
+    fun textShadow(original: Boolean): Boolean {
         if (!PolyNametagConfig.isEnabled) {
             return original
         }
