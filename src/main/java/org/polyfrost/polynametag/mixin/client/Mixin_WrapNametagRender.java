@@ -28,7 +28,7 @@ public abstract class Mixin_WrapNametagRender {
 
     @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = POLYNAMETAG$TEXT_INIT), index = 4)
     private static int polynametag$textColor(int color) {
-        return NametagRenderer.textColor(color);
+        return NametagRenderer.textColor(NametagRenderer.textColorOverBackground(color));
     }
 
     @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = POLYNAMETAG$TEXT_INIT), index = 5)
@@ -48,7 +48,7 @@ public abstract class Mixin_WrapNametagRender {
         if (NametagRenderer.getBackgroundYielded()) {
             return text;
         }
-        NametagStyle style = NametagRenderer.ownBackgroundStyle(color, backgroundColor, displayMode == Font.DisplayMode.SEE_THROUGH, x, y);
+        NametagStyle style = NametagRenderer.ownBackgroundStyle(NametagRenderer.textColorOverBackground(color), backgroundColor, displayMode == Font.DisplayMode.SEE_THROUGH, x, y);
         return style == null ? text : NametagRenderer.markNametagText(text, style);
     }
 }

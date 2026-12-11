@@ -87,6 +87,7 @@ dependencies {
     if (isOrnithe) {
         mappings(ploceus!!.featherMappings(sc.properties["feather_build"]))
         testCompileOnly("net.ornithemc.osl-gen2:entrypoints:${sc.properties["deps.osl_entrypoints"] as String}")
+        modCompileOnly("maven.modrinth:argentum:${sc.properties["deps.argentum"] as String}") { isTransitive = false }
     } else {
         loomx.applyMojangMappings()
     }

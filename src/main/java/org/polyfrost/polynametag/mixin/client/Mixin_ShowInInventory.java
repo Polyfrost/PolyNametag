@@ -13,8 +13,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 //? if >= 1.21.10
 import net.minecraft.network.chat.Component;
-//? if 1.21.1 || 1.8.9
-//import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Entity;
 //? if >= 1.21.4
 import org.objectweb.asm.Opcodes;
 import org.polyfrost.polynametag.client.NametagRenderer;
@@ -25,9 +24,17 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(EntityRenderer.class)
 public abstract class Mixin_ShowInInventory /*? if >= 1.21.4 {*/ <S extends EntityRenderState> /*?}*/ {
     //? if >= 1.21.10 {
-    @ModifyExpressionValue(method = /*? if >= 26.1 {*/ "submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;I)V" /*?} else {*/ /*"submitNameTag" *//*?}*/, at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/state/EntityRenderState;nameTag:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETFIELD))
+    //? if >= 26.1 {
+    @ModifyExpressionValue(method = "submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;I)V", at = {
+            @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/state/EntityRenderState;nameTag:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETFIELD),
+            @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/state/EntityRenderState;scoreText:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETFIELD)
+    })
+    //?} else
+    //@ModifyExpressionValue(method = "submitNameTag", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/state/EntityRenderState;nameTag:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETFIELD))
     private Component hideNametagInInventory(Component value, @Local(argsOnly = true) S instance) {
-        if (instance instanceof AvatarRenderState &&
+        Entity player = NametagRenderer.currentPlayer();
+        if (instance instanceof AvatarRenderState avatar &&
+                player != null && avatar.id == player.getId() &&
                 PolyNametagConfig.isEnabled() &&
                 !PolyNametagConfig.isShowInInventory() &&
                 NametagRenderer.isInventoryScreenOpen()) {
