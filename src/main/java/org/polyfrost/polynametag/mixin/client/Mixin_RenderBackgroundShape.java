@@ -134,10 +134,14 @@ import org.polyfrost.polynametag.client.NametagRenderer;
 import org.polyfrost.polynametag.client.PolyNametagConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(targets = "net.minecraft.client.renderer.entity.EntityRenderer")
 public abstract class Mixin_RenderBackgroundShape {
+    @Unique
+    private static int[] polynametag$vertexData = new int[0];
+
     @Shadow
     public abstract TextRenderer getTextRenderer();
 
@@ -170,13 +174,20 @@ public abstract class Mixin_RenderBackgroundShape {
             );
             if (style.getOwnBackground()) {
                 int argb = style.getBackgroundColor();
+                // POSITION_COLOR bytes are r, g, b, a in a little-endian int
+                int abgr = argb & 0xFF00FF00 | argb >> 16 & 0xFF | (argb & 0xFF) << 16;
+                int depth = Float.floatToRawIntBits(NametagRenderer.BACKGROUND_DEPTH);
                 float[] vertices = NametagRenderer.backgroundQuadBuffer();
                 int count = NametagRenderer.backgroundQuads(style);
-                for (int i = 0; i < count; i += 2) {
-                    buffer.vertex(vertices[i], vertices[i + 1], NametagRenderer.BACKGROUND_DEPTH)
-                        .color(argb >> 16 & 255, argb >> 8 & 255, argb & 255, argb >>> 24)
-                        .nextVertex();
+                int[] data = polynametag$vertexData;
+                if (data.length != count * 2) polynametag$vertexData = data = new int[count * 2];
+                for (int i = 0, j = 0; i < count; i += 2, j += 4) {
+                    data[j] = Float.floatToRawIntBits(vertices[i]);
+                    data[j + 1] = Float.floatToRawIntBits(vertices[i + 1]);
+                    data[j + 2] = depth;
+                    data[j + 3] = abgr;
                 }
+                buffer.vertices(data);
             }
         }
 

@@ -35,9 +35,7 @@ object NametagRenderer {
 
     private const val ARC_POINTS = CORNER_SEGMENTS + 1
 
-    private const val PERIMETER_POINTS = ARC_POINTS * 4
-
-    private const val MAX_QUAD_FLOATS = PERIMETER_POINTS * 8
+    private const val MAX_QUAD_FLOATS = (CORNER_SEGMENTS * 2 + 1) * 8
 
     private const val HEAD_SEARCH_RADIUS = 0.75
     private const val HEAD_SEARCH_TOP = 1.25
@@ -60,32 +58,14 @@ object NametagRenderer {
     @JvmStatic
     var backgroundYielded: Boolean = false
 
-    private val ARC_COS = FloatArray(PERIMETER_POINTS)
-    private val ARC_SIN = FloatArray(PERIMETER_POINTS)
-
     // cos at each band edge and sin at each band midpoint of a quarter arc, for the band decomposition
     private val BAND_COS = FloatArray(ARC_POINTS)
     private val BAND_SIN = FloatArray(CORNER_SEGMENTS)
 
-    private val perimeterScratch = FloatArray(PERIMETER_POINTS * 2)
     private val quadScratch = FloatArray(MAX_QUAD_FLOATS)
     private val rectScratch = FloatArray((CORNER_SEGMENTS * 2 + 1) * 4)
 
     init {
-        val starts = doubleArrayOf(Math.PI, Math.PI * 1.5, 0.0, Math.PI * 0.5)
-        val ends = doubleArrayOf(Math.PI * 1.5, Math.PI * 2.0, Math.PI * 0.5, Math.PI)
-        var i = 0
-        for (corner in 0 until 4) {
-            val start = starts[corner]
-            val end = ends[corner]
-            for (s in 0..CORNER_SEGMENTS) {
-                val angle = start + (end - start) * s / CORNER_SEGMENTS
-                ARC_COS[i] = cos(angle).toFloat()
-                ARC_SIN[i] = sin(angle).toFloat()
-                i++
-            }
-        }
-
         for (s in 0..CORNER_SEGMENTS) {
             BAND_COS[s] = cos(Math.PI * 0.5 * s / CORNER_SEGMENTS).toFloat()
         }
@@ -206,33 +186,30 @@ object NametagRenderer {
             return 8
         }
 
-        val perimeter = perimeterScratch
-        var p = 0
-        var t = 0
-        for (corner in 0 until 4) {
-            val ccx = if (corner == 0 || corner == 3) x0 + radius else x1 - radius
-            val ccy = if (corner == 0 || corner == 1) y0 + radius else y1 - radius
-            for (s in 0 until ARC_POINTS) {
-                perimeter[p++] = ccx + radius * ARC_COS[t]
-                perimeter[p++] = ccy + radius * ARC_SIN[t]
-                t++
-            }
-        }
-
-        val cx = (x0 + x1) / 2.0F
-        val cy = (y0 + y1) / 2.0F
+        // Mirrored top and bottom strips between neighbouring arc points, then the middle rect
         var o = 0
-        for (i in 0 until PERIMETER_POINTS) {
-            val ax = perimeter[i * 2]
-            val ay = perimeter[i * 2 + 1]
-            val n = (i + 1) % PERIMETER_POINTS
-            val bx = perimeter[n * 2]
-            val by = perimeter[n * 2 + 1]
-            out[o++] = cx; out[o++] = cy
-            out[o++] = bx; out[o++] = by
-            out[o++] = ax; out[o++] = ay
-            out[o++] = ax; out[o++] = ay
+        for (k in 0 until CORNER_SEGMENTS) {
+            val inner = radius - radius * BAND_COS[CORNER_SEGMENTS - k]
+            val outer = radius - radius * BAND_COS[CORNER_SEGMENTS - k - 1]
+            val innerInset = radius - radius * BAND_COS[k]
+            val outerInset = radius - radius * BAND_COS[k + 1]
+            o = strip(out, o, y0 + inner, innerInset, y0 + outer, outerInset, x0, x1)
+            o = strip(out, o, y1 - outer, outerInset, y1 - inner, innerInset, x0, x1)
         }
+        out[o++] = x0; out[o++] = y1 - radius
+        out[o++] = x1; out[o++] = y1 - radius
+        out[o++] = x1; out[o++] = y0 + radius
+        out[o++] = x0; out[o++] = y0 + radius
+        return o
+    }
+
+    // Same corner order as the plain rect, so it isn't culled
+    private fun strip(out: FloatArray, start: Int, lowY: Float, lowInset: Float, highY: Float, highInset: Float, x0: Float, x1: Float): Int {
+        var o = start
+        out[o++] = x0 + lowInset; out[o++] = lowY
+        out[o++] = x1 - lowInset; out[o++] = lowY
+        out[o++] = x1 - highInset; out[o++] = highY
+        out[o++] = x0 + highInset; out[o++] = highY
         return o
     }
 
