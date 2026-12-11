@@ -24,8 +24,6 @@ import org.spongepowered.asm.mixin.injection.Slice;
 //?} elif >= 1.21.2 {
 /^import net.minecraft.client.renderer.FogParameters;
 ^///?}
-//? if < 1.21.8
-//import net.minecraft.client.renderer.RenderType;
 
 @Mixin(LevelRenderer.class)
 public abstract class Mixin_DeferNametags {
@@ -60,11 +58,9 @@ public abstract class Mixin_DeferNametags {
         NametagDeferral.captureOpaqueDepth();
     }
     //?} else {
-    /^@Inject(method = "renderSectionLayer", at = @At("HEAD"))
-    private void polynametag$captureOpaqueDepth(CallbackInfo ci, @Local(argsOnly = true) RenderType renderType) {
-        if (renderType == RenderType.translucent()) {
-            NametagDeferral.captureOpaqueDepth();
-        }
+    /^@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderType;translucent()Lnet/minecraft/client/renderer/RenderType;"))
+    private void polynametag$captureOpaqueDepth(CallbackInfo ci) {
+        NametagDeferral.captureOpaqueDepth();
     }
     ^///?}
 
