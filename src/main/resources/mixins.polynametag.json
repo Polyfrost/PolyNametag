@@ -11,6 +11,7 @@
 	"client": [
 		"client.Mixin_ApplyScaling",
 		"client.Mixin_EnableSelfNametag",
+		"client.Mixin_OverrideTextColor",
 		"client.Mixin_RemoveNametags",
 		"client.Mixin_RemoveNametagsAvatar",
 		"client.Mixin_RemoveNametagsLiving",
