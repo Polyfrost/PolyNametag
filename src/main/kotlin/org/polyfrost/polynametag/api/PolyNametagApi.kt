@@ -2,10 +2,12 @@ package org.polyfrost.polynametag.api
 
 import net.minecraft.world.entity.Entity
 import org.polyfrost.polynametag.client.NametagRenderer
+//? if = 1.8.9
+//import org.polyfrost.polynametag.client.PolyNametagConfig
 
 object PolyNametagApi {
     @JvmField
-    val VERSION: Int = 2
+    val VERSION: Int = 3
 
     @JvmStatic
     fun style(
@@ -28,4 +30,11 @@ object PolyNametagApi {
     fun yieldBackground(yielded: Boolean) {
         NametagRenderer.backgroundYielded = yielded
     }
+
+    @JvmStatic
+    fun drawsOverTranslucent(): Boolean =
+        //? if = 1.8.9 {
+        /*PolyNametagConfig.isEnabled
+        *///?} else
+        false
 }
