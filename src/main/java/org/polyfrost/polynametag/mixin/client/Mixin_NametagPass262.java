@@ -27,8 +27,10 @@ import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
-//? if >= 26.4
+//? if >= 26.4 {
 import org.jspecify.annotations.Nullable;
+import org.objectweb.asm.Opcodes;
+//?}
 import org.polyfrost.polynametag.client.DeferredNametagPhase;
 import org.polyfrost.polynametag.client.NametagRect;
 import org.spongepowered.asm.mixin.Final;
@@ -37,6 +39,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+//? if >= 26.4
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // Draws the deferred nametags after translucent terrain, depth-tested against a copy of the opaque depth.
@@ -66,6 +70,17 @@ public abstract class Mixin_NametagPass262 {
     ) {
         throw new AssertionError();
     }
+
+    //? if >= 26.4 {
+    @Inject(
+        method = "lambda$addMainPass$0",
+        at = @At(value = "JUMP", opcode = Opcodes.IFNE, ordinal = 0),
+        slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;blitSky(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/renderpearl/api/textures/GpuSampler;)V"))
+    )
+    private void polynametag$drawSolidNametags(CallbackInfo ci, @Local(argsOnly = true) FeatureRenderDispatcher.PreparedFrame featureFrame, @Local(name = "renderPass") RenderPass renderPass) {
+        polynametag$executeNametags(featureFrame, renderPass, false);
+    }
+    //?}
 
     @WrapOperation(
         method = "lambda$addMainPass$0",
@@ -165,16 +180,23 @@ public abstract class Mixin_NametagPass262 {
             return;
         }
 
-        PreparedFrameAccessor262 accessor = (PreparedFrameAccessor262) (Object) featureFrame;
-        FeatureFrameContext context = accessor.polynametag$getContext();
         try (RenderPass renderPass = encoder.createRenderPass(() -> "PolyNametag nametags", /*? if >= 26.4 {*/ RenderPassLayouts.COLOR_DEPTH, /*?}*/ mainTarget.getColorTextureView(), Optional.empty(), copied ? polynametag$opaqueDepth.getDepthTextureView() : mainTarget.getDepthTextureView(), OptionalDouble.empty())) {
             RenderSystem.bindDefaultUniforms(renderPass);
-            for (SubmitNodeCollection collection : accessor.polynametag$getSubmitNodeStorage().getSubmitsPerOrder().values()) {
-                accessor.polynametag$executePhase(((DeferredNametagPhase) collection).polynametag$deferredSeeThroughNametags(), context, renderPass);
-            }
-            for (SubmitNodeCollection collection : accessor.polynametag$getSubmitNodeStorage().getSubmitsPerOrder().values()) {
-                accessor.polynametag$executePhase(((DeferredNametagPhase) collection).polynametag$deferredNormalNametags(), context, renderPass);
-            }
+            polynametag$executeNametags(featureFrame, renderPass, true);
+        }
+    }
+
+    @Unique
+    private static void polynametag$executeNametags(FeatureRenderDispatcher.PreparedFrame featureFrame, RenderPass renderPass, boolean deferred) {
+        PreparedFrameAccessor262 accessor = (PreparedFrameAccessor262) (Object) featureFrame;
+        FeatureFrameContext context = accessor.polynametag$getContext();
+        for (SubmitNodeCollection collection : accessor.polynametag$getSubmitNodeStorage().getSubmitsPerOrder().values()) {
+            DeferredNametagPhase phases = (DeferredNametagPhase) collection;
+            accessor.polynametag$executePhase(deferred ? phases.polynametag$deferredSeeThroughNametags() : phases.polynametag$solidSeeThroughNametags(), context, renderPass);
+        }
+        for (SubmitNodeCollection collection : accessor.polynametag$getSubmitNodeStorage().getSubmitsPerOrder().values()) {
+            DeferredNametagPhase phases = (DeferredNametagPhase) collection;
+            accessor.polynametag$executePhase(deferred ? phases.polynametag$deferredNormalNametags() : phases.polynametag$solidNormalNametags(), context, renderPass);
         }
     }
 

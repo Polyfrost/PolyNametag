@@ -1,6 +1,8 @@
 package org.polyfrost.polynametag.mixin.client;
 
 //? if >= 26.3 {
+//? if >= 26.4
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import java.util.Objects;
 import net.minecraft.client.renderer.SubmitNodeCollection;
@@ -28,6 +30,12 @@ public abstract class Mixin_SolidNametagPass {
 
     @Inject(method = "executeSolid", at = @At("TAIL"))
     private void polynametag$executeSolidNametags(RenderPass renderPass, CallbackInfo ci) {
+        //? if >= 26.4 {
+        // World frames run solid nametags in LevelRenderer after blitSky so improved fog does not overwrite backgrounds against the sky.
+        if (RenderSystem.isRenderingLevel) {
+            return;
+        }
+        //?}
         FeatureFrameContext frameContext = Objects.requireNonNull(context);
         SubmitNodeStorage storage = Objects.requireNonNull(submitNodeStorage);
         for (SubmitNodeCollection collection : storage.getSubmitsPerOrder().values()) {
