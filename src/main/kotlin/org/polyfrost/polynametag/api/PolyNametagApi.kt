@@ -2,8 +2,10 @@ package org.polyfrost.polynametag.api
 
 import net.minecraft.world.entity.Entity
 import org.polyfrost.polynametag.client.NametagRenderer
-//? if = 1.8.9
-//import org.polyfrost.polynametag.client.PolyNametagConfig
+//? if = 1.8.9 {
+/*import org.polyfrost.polynametag.client.NametagDeferral
+import org.polyfrost.polynametag.client.PolyNametagConfig
+*///?}
 
 object PolyNametagApi {
     @JvmField
@@ -34,7 +36,7 @@ object PolyNametagApi {
     @JvmStatic
     fun drawsOverTranslucent(): Boolean =
         //? if = 1.8.9 {
-        /*PolyNametagConfig.isEnabled
+        /*PolyNametagConfig.isEnabled && !NametagDeferral.shadersActive()
         *///?} else
         false
 }

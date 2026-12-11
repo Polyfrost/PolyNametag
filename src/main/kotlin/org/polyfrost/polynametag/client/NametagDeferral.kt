@@ -6,6 +6,7 @@ import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.render.platform.GLX
 import net.minecraft.client.render.platform.GlStateManager
 import net.minecraft.world.entity.Entity
+import java.util.function.BooleanSupplier
 
 object NametagDeferral {
     private const val FULL_BRIGHT = 15728880
@@ -13,14 +14,24 @@ object NametagDeferral {
 
     private val queue = ArrayList<Runnable>()
     private var collecting = false
+    private val cera = FabricLoader.getInstance().isModLoaded("cera")
+    private var ceraShaders: BooleanSupplier? = null
     private val argentum = FabricLoader.getInstance().isModLoaded("argentum") &&
         runCatching {
             Class.forName("dev.rdh.argentum.api.render.entity.NameTagBatching", false, NametagDeferral::class.java.classLoader)
         }.isSuccess
 
+    internal fun shadersActive(): Boolean {
+        if (!cera) return false
+        val shaders = ceraShaders ?: (FabricLoader.getInstance().getObjectShare().get("cera:shaders") as? BooleanSupplier)
+            ?.also { ceraShaders = it }
+            ?: return false
+        return shaders.asBoolean
+    }
+
     @JvmStatic
     fun beginEntities() {
-        collecting = PolyNametagConfig.isEnabled
+        collecting = PolyNametagConfig.isEnabled && !shadersActive()
         queue.clear()
     }
 
