@@ -3,10 +3,12 @@ package org.polyfrost.polynametag.client
 //? if > 1.8.9 && < 26.2 {
 /*import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.pipeline.TextureTarget
-//? if >= 1.21.5
+//? if >= 1.21.11 {
 import com.mojang.blaze3d.systems.RenderSystem
-//? if < 1.21.8 {
+import net.minecraft.client.renderer.rendertype.RenderType
+//?} else {
 /*import com.mojang.blaze3d.platform.GlStateManager
+import net.minecraft.client.renderer.RenderType
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL30
 *///?}
@@ -18,10 +20,6 @@ import net.minecraft.client.renderer.MultiBufferSource
 //import org.joml.Matrix4f
 import org.joml.Matrix4fc
 import org.joml.Vector3f
-//? if >= 1.21.11 {
-import net.minecraft.client.renderer.rendertype.RenderType
-//?} else
-/*import net.minecraft.client.renderer.RenderType*/
 
 object NametagDeferral {
     private const val BUFFER_SIZE = 1 shl 12
@@ -70,8 +68,8 @@ object NametagDeferral {
             return
         }
 
-        //? if >= 1.21.5 {
-        // Fabulous keeps translucents out of main's depth (before 1.21.5 its blit clears it instead)
+        //? if >= 1.21.11 {
+        // Fabulous keeps translucents out of main's depth
         if (Minecraft.useShaderTransparency()) {
             return
         }
@@ -101,7 +99,7 @@ object NametagDeferral {
         }
 
         depthCaptured = false
-        //? if >= 1.21.8 {
+        //? if >= 1.21.11 {
         val previous = RenderSystem.outputDepthTextureOverride
         RenderSystem.outputDepthTextureOverride = opaque.depthTextureView
         try {
@@ -121,7 +119,7 @@ object NametagDeferral {
         *///?}
     }
 
-    //? if < 1.21.8 {
+    //? if < 1.21.11 {
     /*private fun attachDepth(main: RenderTarget, texture: Int) {
         GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, main.frameBufferId)
         GlStateManager._glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_ATTACHMENT, GL11.GL_TEXTURE_2D, texture, 0)
@@ -136,12 +134,12 @@ object NametagDeferral {
     private fun copyDepth(existing: TextureTarget?, main: RenderTarget, label: String): TextureTarget {
         val target = existing ?: createTarget(label, main.width, main.height)
         if (target.width != main.width || target.height != main.height) {
-            //? if >= 1.21.2 {
+            //? if >= 1.21.11 {
             target.resize(main.width, main.height)
             //?} else
             /*target.resize(main.width, main.height, Minecraft.ON_OSX)*/
         }
-        //? if >= 1.21.5 {
+        //? if >= 1.21.11 {
         NametagRect.copyDepth(main.depthTexture!!, target.depthTexture!!)
         //?} else {
         /*val x0 = NametagRect.x
@@ -158,16 +156,14 @@ object NametagDeferral {
     }
 
     private fun createTarget(label: String, width: Int, height: Int): TextureTarget {
-        //? if >= 1.21.5 {
+        //? if >= 1.21.11 {
         return TextureTarget(label, width, height, true)
-        //?} elif >= 1.21.2 {
-        /*return TextureTarget(width, height, true)
-        *///?} else
+        //?} else
         /*return TextureTarget(width, height, true, Minecraft.ON_OSX)*/
     }
 
     private fun bindMain(main: RenderTarget) {
-        //? if < 1.21.5
+        //? if < 1.21.11
         //main.bindWrite(false)
     }
 

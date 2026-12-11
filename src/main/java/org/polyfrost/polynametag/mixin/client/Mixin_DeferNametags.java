@@ -10,24 +10,20 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//? if >= 1.21.2 {
+//? if >= 1.21.11 {
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.framegraph.FramePass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.renderer.LevelTargetBundle;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
-//?}
-//? if >= 1.21.8 {
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import org.spongepowered.asm.mixin.injection.Slice;
-//?} elif >= 1.21.2 {
-/^import net.minecraft.client.renderer.FogParameters;
-^///?}
+//?}
 
 @Mixin(LevelRenderer.class)
 public abstract class Mixin_DeferNametags {
-    //? if >= 1.21.2 {
+    //? if >= 1.21.11 {
     @Shadow @Final private LevelTargetBundle targets;
     //?}
 
@@ -44,29 +40,18 @@ public abstract class Mixin_DeferNametags {
         NametagDeferral.endLevel();
     }
 
-    //? if >= 1.21.8 {
+    //? if >= 1.21.11 {
     @Inject(
         //~ if < 26.1 'lambda$addMainPass$0' -> 'method_62214'
         method = "lambda$addMainPass$0",
-        //? if >= 1.21.11 {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;renderGroup(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;Lcom/mojang/blaze3d/textures/GpuSampler;)V"),
-        //?} else
-        //at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;renderGroup(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;)V"),
         slice = @Slice(from = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;TRANSLUCENT:Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;"))
     )
     private void polynametag$captureOpaqueDepth(CallbackInfo ci) {
         NametagDeferral.captureOpaqueDepth();
     }
-    //?} else {
-    /^@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderType;translucent()Lnet/minecraft/client/renderer/RenderType;"))
-    private void polynametag$captureOpaqueDepth(CallbackInfo ci) {
-        NametagDeferral.captureOpaqueDepth();
-    }
-    ^///?}
 
-    //? if >= 1.21.2 {
     @Inject(method = "addLateDebugPass", at = @At("HEAD"))
-    //~ if < 1.21.8 'GpuBufferSlice' -> 'FogParameters'
     private void polynametag$addNametagPass(CallbackInfo ci, @Local(argsOnly = true) FrameGraphBuilder frame, @Local(argsOnly = true) GpuBufferSlice fog) {
         if (!NametagDeferral.isActive()) {
             return;
@@ -80,7 +65,12 @@ public abstract class Mixin_DeferNametags {
         });
     }
     //?} else {
-    /^@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderDebug(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/Camera;)V"))
+    /^@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderType;translucent()Lnet/minecraft/client/renderer/RenderType;"))
+    private void polynametag$captureOpaqueDepth(CallbackInfo ci) {
+        NametagDeferral.captureOpaqueDepth();
+    }
+
+    @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderDebug(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/Camera;)V"))
     private void polynametag$drawNametags(CallbackInfo ci) {
         NametagDeferral.flush();
     }
