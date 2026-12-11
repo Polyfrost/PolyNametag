@@ -26,7 +26,13 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(EntityRenderer.class)
 public abstract class Mixin_ShowInInventory /*? if >= 1.21.4 {*/ <S extends EntityRenderState> /*?}*/ {
     //? if >= 1.21.10 {
-    @WrapOperation(method = /*? if >= 26.1 {*/ "submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;I)V" /*?} else {*/ /*"submitNameTag" *//*?}*/, at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/state/EntityRenderState;nameTag:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETFIELD))
+    //? if >= 26.1 {
+    @WrapOperation(method = "submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;I)V", at = {
+            @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/state/EntityRenderState;nameTag:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETFIELD),
+            @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/state/EntityRenderState;scoreText:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETFIELD)
+    })
+    //?} else
+    //@WrapOperation(method = "submitNameTag", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/state/EntityRenderState;nameTag:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETFIELD))
     private Component hideNametagInInventory(S instance, Operation<Component> original) {
         Component value = original.call(instance);
         Entity player = NametagRenderer.currentPlayer();
