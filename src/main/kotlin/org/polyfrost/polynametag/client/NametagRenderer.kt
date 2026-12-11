@@ -306,13 +306,16 @@ object NametagRenderer {
     // labels, so nametag text is wrapped on submission to stay identifiable once it reaches the renderer
     private class NametagText(
         private val delegate: FormattedCharSequence,
-        val style: NametagStyle,
+        val style: NametagStyle?,
     ) : FormattedCharSequence {
         override fun accept(sink: FormattedCharSink): Boolean = delegate.accept(sink)
     }
 
     @JvmStatic
-    fun markNametagText(text: FormattedCharSequence, style: NametagStyle): FormattedCharSequence = NametagText(text, style)
+    fun markNametagText(text: FormattedCharSequence, style: NametagStyle?): FormattedCharSequence = NametagText(text, style)
+
+    @JvmStatic
+    fun isNametagText(text: FormattedCharSequence): Boolean = text is NametagText
 
     @JvmStatic
     fun nametagStyle(text: FormattedCharSequence): NametagStyle? = (text as? NametagText)?.style

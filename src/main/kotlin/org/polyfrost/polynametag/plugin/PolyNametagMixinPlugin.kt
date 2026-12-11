@@ -11,6 +11,11 @@ class PolyNametagMixinPlugin : IMixinConfigPlugin {
         add("client.Mixin_WrapNametagRender")
         add("client.Mixin_SeeThroughNametagOrder")
         add("client.Mixin_SolidNametagPass")
+        add("client.Mixin_NametagPass262")
+        add("client.Mixin_NametagMatrices262")
+        add("client.PreparedFrameAccessor262")
+        //? if >= 26.4
+        add("client.Mixin_DepthCopy264")
         //?}
 
         //? if = 26.2 {

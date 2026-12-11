@@ -1,14 +1,22 @@
 package org.polyfrost.polynametag.client
 
-//? if > 1.8.9 && < 26.3 {
-/*import com.mojang.blaze3d.systems.RenderSystem
-//? if >= 1.21.11 {
-import com.mojang.blaze3d.opengl.GlStateManager
+//? if > 1.8.9 {
+import com.mojang.blaze3d.systems.RenderSystem
+//? if >= 26.4 {
+import com.mojang.renderpearl.api.textures.GpuTexture
+//?} elif >= 26.3 {
+/*import com.mojang.renderpearl.api.textures.GpuTexture
+import com.mojang.renderpearl.backend.opengl.GlStateManager
+import com.mojang.renderpearl.backend.opengl.GlTexture
+*///?} elif >= 1.21.11 {
+/*import com.mojang.blaze3d.opengl.GlStateManager
 import com.mojang.blaze3d.opengl.GlTexture
 import com.mojang.blaze3d.textures.GpuTexture
-import org.lwjgl.opengl.GL11
+*///?}
+//? if >= 1.21.11 && < 26.4 {
+/*import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL30
-//?}
+*///?}
 //? if >= 26.2
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import org.joml.Matrix4f
@@ -40,19 +48,19 @@ object NametagRect {
     private var maxX = 0.0F
     private var maxY = 0.0F
     //? if < 26.2 {
-    /^private var quadCount = 0
+    /*private var quadCount = 0
     private var quadVisible = 0
     private var quadMinX = 0.0F
     private var quadMinY = 0.0F
     private var quadMaxX = 0.0F
     private var quadMaxY = 0.0F
-    ^///?}
-    //? if >= 1.21.11 {
-    private var readFbo = 0
+    *///?}
+    //? if >= 1.21.11 && < 26.4 {
+    /*private var readFbo = 0
     private var drawFbo = 0
     private var readTexture: GpuTexture? = null
     private var drawTexture: GpuTexture? = null
-    //?}
+    *///?}
 
     @JvmStatic
     var x = 0
@@ -82,9 +90,9 @@ object NametagRect {
         maxX = -Float.MAX_VALUE
         maxY = -Float.MAX_VALUE
         //? if < 26.2 {
-        /^quadCount = 0
+        /*quadCount = 0
         quadVisible = 0
-        ^///?}
+        *///?}
         if (enabled) {
             projection.set(projectionMatrix)
         }
@@ -97,8 +105,8 @@ object NametagRect {
 
     @JvmStatic
     fun clearCache() {
-        //? if >= 1.21.11 {
-        if (readFbo != 0) {
+        //? if >= 1.21.11 && < 26.4 {
+        /*if (readFbo != 0) {
             GlStateManager._glDeleteFramebuffers(readFbo)
             readFbo = 0
         }
@@ -108,7 +116,7 @@ object NametagRect {
         }
         readTexture = null
         drawTexture = null
-        //?}
+        *///?}
     }
 
     //? if >= 26.2 {
@@ -182,7 +190,7 @@ object NametagRect {
         if (tagMaxY > maxY) maxY = tagMaxY
     }
     //?} else {
-    /^@JvmStatic
+    /*@JvmStatic
     fun prepareView() {
         if (!active || fullScreen) {
             return
@@ -247,7 +255,7 @@ object NametagRect {
         if (quadMinY < minY) minY = quadMinY
         if (quadMaxY > maxY) maxY = quadMaxY
     }
-    ^///?}
+    *///?}
 
     // Rows count from NDC -1, which is texture row 0 on both OpenGL and Vulkan
     @JvmStatic
@@ -281,8 +289,14 @@ object NametagRect {
         return true
     }
 
-    //? if >= 1.21.11 {
+    //? if >= 26.4 {
     // Copies the computed rectangle of depth
+    @JvmStatic
+    fun copyDepth(source: GpuTexture, target: GpuTexture) {
+        RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(source, target, 0, x, y, x, y, width, height)
+    }
+    //?} elif >= 1.21.11 {
+    /*// Copies the computed rectangle of depth
     @JvmStatic
     fun copyDepth(source: GpuTexture, target: GpuTexture) {
         if (source !is GlTexture || target !is GlTexture) {
@@ -320,6 +334,6 @@ object NametagRect {
         GL11.glReadBuffer(GL11.GL_NONE)
         return fbo
     }
-    //?}
+    *///?}
 }
-*///?}
+//?}

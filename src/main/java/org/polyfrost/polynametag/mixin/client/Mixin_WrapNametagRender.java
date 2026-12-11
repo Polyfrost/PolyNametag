@@ -6,11 +6,12 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.gui.Font;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.client.renderer.feature.TextFeatureRenderer;
 import org.polyfrost.polynametag.api.NametagStyle;
+import org.polyfrost.polynametag.client.NametagRect;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import net.minecraft.client.renderer.feature.TextFeatureRenderer;
 
 @Mixin(targets = "net.minecraft.client.renderer.SubmitNodeCollection")
 public abstract class Mixin_WrapNametagRender {
@@ -22,19 +23,24 @@ public abstract class Mixin_WrapNametagRender {
         )
     )
     private static TextFeatureRenderer.Content.Text wrapNametagRender(float x, float y, FormattedCharSequence string, boolean dropShadow, int color, int backgroundColor, int outlineColor, Operation<TextFeatureRenderer.Content.Text> original, @Local(argsOnly = true) Font.DisplayMode displayMode) {
+        boolean seeThrough = displayMode == Font.DisplayMode.SEE_THROUGH;
         NametagStyle style = NametagRenderer.resolve(
             color,
             dropShadow,
             backgroundColor,
-            displayMode == Font.DisplayMode.SEE_THROUGH,
+            seeThrough,
             x,
             y,
             -2.0F * x
         );
+        boolean yielded = NametagRenderer.getBackgroundYielded();
+        FormattedCharSequence marked = yielded && !NametagRect.isActive()
+            ? string
+            : NametagRenderer.markNametagText(string, yielded ? null : style);
         return original.call(
             x,
             style.getTextY(),
-            NametagRenderer.getBackgroundYielded() ? string : NametagRenderer.markNametagText(string, style),
+            marked,
             style.getTextShadow(),
             style.getTextColor(),
             NametagRenderer.vanillaBackgroundColor(style),

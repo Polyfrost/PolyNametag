@@ -1,14 +1,22 @@
 package org.polyfrost.polynametag.mixin.client;
 
 //? if >= 26.3 {
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer;
 import net.minecraft.client.renderer.feature.TextFeatureRenderer;
+import net.minecraft.util.FormattedCharSequence;
 import org.polyfrost.polynametag.api.NametagStyle;
+import org.polyfrost.polynametag.client.NametagRect;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -17,6 +25,8 @@ import java.util.List;
 @Mixin(targets = "net.minecraft.client.renderer.feature.TextFeatureRenderer")
 public abstract class Mixin_RenderBackgroundShape
     extends RenderTypeFeatureRenderer<TextFeatureRenderer.Submit> {
+
+    @Unique private static TextFeatureRenderer.Submit polynametag$trackedSubmit;
 
     // draws the shape before glyphs are built and extends the feature renderer superclass so inherited getVertexBuilder is callable.
     // TextFeatureRenderer is shared with signs, text displays and map labels, so only text marked by the nametag submit path is restyled.
@@ -54,6 +64,59 @@ public abstract class Mixin_RenderBackgroundShape
                 );
             }
         }
+    }
+
+    @WrapOperation(
+        method = "buildGroup",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/feature/TextFeatureRenderer;renderText(Lnet/minecraft/client/gui/Font;Lnet/minecraft/client/renderer/feature/TextFeatureRenderer$GlyphRenderer;Lnet/minecraft/client/renderer/feature/TextFeatureRenderer$Content$Text;)V"
+        )
+    )
+    private void polynametag$trackSubmittedNametag(
+        Font font,
+        @Coerce Object glyphRenderer,
+        TextFeatureRenderer.Content.Text content,
+        Operation<Void> original,
+        @Local TextFeatureRenderer.Submit submit
+    ) {
+        if (!NametagRect.isActive() || submit.displayMode() == Font.DisplayMode.SEE_THROUGH || !NametagRenderer.isNametagText(content.string())) {
+            original.call(font, glyphRenderer, content);
+            return;
+        }
+
+        polynametag$trackedSubmit = submit;
+        try {
+            original.call(font, glyphRenderer, content);
+        } finally {
+            polynametag$trackedSubmit = null;
+        }
+    }
+
+    @WrapOperation(
+        method = "renderText",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/Font;prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;"
+        )
+    )
+    private static Font.PreparedText polynametag$trackPreparedNametag(
+        Font font,
+        FormattedCharSequence string,
+        float x,
+        float y,
+        int color,
+        boolean dropShadow,
+        boolean includeEmpty,
+        int backgroundColor,
+        Operation<Font.PreparedText> original
+    ) {
+        Font.PreparedText prepared = original.call(font, string, x, y, color, dropShadow, includeEmpty, backgroundColor);
+        TextFeatureRenderer.Submit submit = polynametag$trackedSubmit;
+        if (submit != null) {
+            NametagRect.track(submit.pose(), NametagRenderer.nametagStyle(string), prepared.bounds());
+        }
+        return prepared;
     }
 }
 //?} elif = 26.2 {
