@@ -20,7 +20,7 @@ public abstract class Mixin_NametagMatrices262 {
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;render"))
     private void polynametag$captureMatrices(CallbackInfo ci, @Local(name = "projectionMatrix") Matrix4f projection) {
         //? if = 26.2 {
-        NametagRect.begin(projection, PolyNametagConfig.isEnabled());
+        NametagRect.begin(projection, PolyNametagConfig.isEnabled() && PolyNametagConfig.isDrawOverTranslucent());
         //?} else
         //NametagDeferral.beginLevel(projection);
     }

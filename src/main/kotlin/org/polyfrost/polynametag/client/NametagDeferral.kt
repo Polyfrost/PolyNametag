@@ -38,7 +38,7 @@ object NametagDeferral {
 
     @JvmStatic
     fun beginLevel(projection: Matrix4fc) {
-        inLevel = PolyNametagConfig.isEnabled
+        inLevel = PolyNametagConfig.isEnabled && PolyNametagConfig.isDrawOverTranslucent
         pending = false
         depthCaptured = false
         NametagRect.begin(projection, inLevel)

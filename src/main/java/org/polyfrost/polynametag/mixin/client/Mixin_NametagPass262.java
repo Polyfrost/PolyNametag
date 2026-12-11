@@ -74,7 +74,7 @@ public abstract class Mixin_NametagPass262 {
     @Inject(method = "addAlwaysOnTopPass", at = @At("HEAD"))
     private void polynametag$addNametagPass(FrameGraphBuilder frame, FeatureRenderDispatcher.PreparedFrame featureFrame, GpuBufferSlice fog, CallbackInfo ci) {
         polynametag$captureDepth = false;
-        if (!PolyNametagConfig.isEnabled()) {
+        if (!PolyNametagConfig.isEnabled() || !PolyNametagConfig.isDrawOverTranslucent()) {
             return;
         }
 

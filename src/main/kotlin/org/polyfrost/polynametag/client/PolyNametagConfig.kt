@@ -36,6 +36,12 @@ object PolyNametagConfig :
     var textType = 0
         get() = field.coerceIn(0, 1)
 
+    //? if > 1.8.9 {
+    @JvmStatic
+    @Switch(title = "Draw over translucent blocks", description = "Stops water, stained glass and other translucent blocks from covering nametags. Costs a little FPS.")
+    var isDrawOverTranslucent = false
+    //?}
+
     @JvmStatic
     @Switch(title = "Show own nametag", description = "Whether to show your own nametag")
     var isShowOwnNametag = true
