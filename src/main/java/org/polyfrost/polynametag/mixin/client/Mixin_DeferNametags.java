@@ -19,9 +19,20 @@ public abstract class Mixin_DeferNametags {
     @Shadow
     public abstract void disableLightMap();
 
-    @Inject(method = "render(IFJ)V", at = @At("HEAD"))
-    private void polynametag$beginLevel(CallbackInfo ci) {
-        NametagDeferral.beginLevel();
+    @Inject(
+        method = "render(IFJ)V",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/world/WorldRenderer;renderEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/render/Culler;F)V")
+    )
+    private void polynametag$beginEntities(CallbackInfo ci) {
+        NametagDeferral.beginEntities();
+    }
+
+    @Inject(
+        method = "render(IFJ)V",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/world/WorldRenderer;renderEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/render/Culler;F)V", shift = At.Shift.AFTER)
+    )
+    private void polynametag$endEntities(CallbackInfo ci) {
+        NametagDeferral.endEntities();
     }
 
     @Inject(method = "render(IFJ)V", at = @At("RETURN"))
