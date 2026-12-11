@@ -1,3 +1,12 @@
+## 1.4.0
+- On 1.8.9, name tags are no longer hidden behind water, stained glass and other translucent blocks
+- Added an API method that tells other mods whether name tags draw over translucent blocks
+- On 26.3+, name tag text is no longer washed out over opaque backgrounds
+- Rounded backgrounds are cheaper to draw, especially on 1.8.9
+- The override text color setting works again
+- The show in inventory setting now only hides your own name tag and score, not other players'
+- Name tags allocate less memory every frame
+
 ## 1.3.1
 - Added support for Minecraft 26.4
 - Updated to OneConfig 1.11.2
