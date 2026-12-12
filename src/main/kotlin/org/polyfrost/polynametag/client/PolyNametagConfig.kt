@@ -41,6 +41,10 @@ object PolyNametagConfig :
     var isShowOwnNametag = true
 
     @JvmStatic
+    @Switch(title = "Show ping", description = "Show each player's ping from the player list next to their nametag")
+    var isShowPing = false
+
+    @JvmStatic
     @Switch(title = "Show in inventory")
     var isShowInInventory = false
 

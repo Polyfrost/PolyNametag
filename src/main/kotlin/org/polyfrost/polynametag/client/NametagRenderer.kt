@@ -310,6 +310,36 @@ object NametagRenderer {
     }
     *///?}
 
+    //? if > 1.8.9 {
+    @JvmStatic
+    fun withPing(player: Entity, name: Component?): Component? {
+        val ping = ping(player) ?: return name
+        return name?.copy()?.append(Component.literal(" $ping ms").withStyle(pingColor(ping)))
+    }
+    //?} else {
+    /*@JvmStatic
+    fun withPing(player: Entity, name: String): String {
+        val ping = ping(player) ?: return name
+        return "$name ${pingColor(ping)}$ping ms"
+    }
+    *///?}
+
+    private fun ping(player: Entity): Int? {
+        if (!PolyNametagConfig.isEnabled || !PolyNametagConfig.isShowPing) {
+            return null
+        }
+        //~ if = 1.8.9 'connection?.getPlayerInfo(player.uuid)?.latency' -> 'networkHandler?.getOnlinePlayer(player.uuid)?.ping'
+        return Minecraft.getInstance().connection?.getPlayerInfo(player.uuid)?.latency
+    }
+
+    private fun pingColor(ping: Int): ChatFormatting = when {
+        ping < 50 -> ChatFormatting.GREEN
+        ping < 100 -> ChatFormatting.DARK_GREEN
+        ping < 150 -> ChatFormatting.YELLOW
+        ping < 250 -> ChatFormatting.GOLD
+        else -> ChatFormatting.RED
+    }
+
     //? if >= 26.3 {
     // 26.3 renders nametags through TextFeatureRenderer, which is shared with signs, text displays and map
     // labels, so nametag text is wrapped on submission to stay identifiable once it reaches the renderer

@@ -15,6 +15,7 @@
 		"client.Mixin_RemoveNametags",
 		"client.Mixin_RemoveNametagsAvatar",
 		"client.Mixin_RemoveNametagsLiving",
-		"client.Mixin_ShowInInventory"
+		"client.Mixin_ShowInInventory",
+		"client.Mixin_ShowPing"
 	]
 }
