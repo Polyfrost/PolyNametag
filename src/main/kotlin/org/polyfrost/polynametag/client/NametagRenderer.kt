@@ -329,7 +329,7 @@ object NametagRenderer {
             return null
         }
         //~ if = 1.8.9 'connection?.getPlayerInfo(player.uuid)?.latency' -> 'networkHandler?.getOnlinePlayer(player.uuid)?.ping'
-        return Minecraft.getInstance().connection?.getPlayerInfo(player.uuid)?.latency
+        return Minecraft.getInstance().connection?.getPlayerInfo(player.uuid)?.latency?.takeIf { it >= 0 }
     }
 
     private fun pingColor(ping: Int): ChatFormatting = when {
