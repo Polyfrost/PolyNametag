@@ -12,7 +12,7 @@ public abstract class Mixin_EnableSelfNametag<T extends LivingEntity> {
     @ModifyReturnValue(method = /*? if >=1.21.4 {*/ "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z" /*?} elif > 1.8.9 {*/ /*"shouldShowName(Lnet/minecraft/world/entity/LivingEntity;)Z" *//*?} else {*/ /*"shouldRenderNameTag(Lnet/minecraft/world/entity/LivingEntity;)Z" *//*?}*/, at = @At("RETURN"))
     private boolean enableSelfNametag(boolean original, T livingEntity) {
         if (NametagRenderer.showsOwnNametag() && livingEntity == NametagRenderer.currentPlayer()) {
-            return !NametagRenderer.hasServerNametag(livingEntity);
+            return !NametagRenderer.serverHidesOwnNametag(livingEntity);
         } else {
             return original;
         }
