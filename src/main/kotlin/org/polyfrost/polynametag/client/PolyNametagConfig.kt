@@ -44,6 +44,21 @@ object PolyNametagConfig :
     @Switch(title = "Show ping", description = "Show each player's ping from the player list next to their nametag")
     var isShowPing = false
 
+    @Dropdown(title = "Ping position", options = ["After name", "Above name"], description = "Where to show the ping")
+    var pingPosition = 0
+        get() = field.coerceIn(0, 1)
+
+    @Dropdown(
+        title = "Ping color",
+        options = [
+            "By latency", "Black", "Dark Blue", "Dark Green", "Dark Aqua", "Dark Red", "Dark Purple", "Gold", "Gray",
+            "Dark Gray", "Blue", "Green", "Aqua", "Red", "Light Purple", "Yellow", "White",
+        ],
+        description = "The color of the ping text"
+    )
+    var pingColor = 0
+        get() = field.coerceIn(0, 16)
+
     @JvmStatic
     @Switch(title = "Show in inventory")
     var isShowInInventory = false
@@ -106,6 +121,8 @@ object PolyNametagConfig :
 //            }
 //        }
         addDependency("isShowInInventory", "isShowOwnNametag")
+        addDependency("pingPosition", "isShowPing")
+        addDependency("pingColor", "isShowPing")
 
         addDependency("rounded", "background")
         addDependency("cornerRadius", "rounded")

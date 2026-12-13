@@ -1,9 +1,17 @@
 package org.polyfrost.polynametag.mixin.client;
 
 //? if >= 1.21.11 {
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Avatar;
+import net.minecraft.world.phys.Vec3;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,12 +27,30 @@ public abstract class Mixin_ShowPing {
     private void polynametag$showPing(Avatar avatar, AvatarRenderState state, float partialTick, CallbackInfo ci) {
         state.nameTag = NametagRenderer.withPing(avatar, state.nameTag);
     }
+
+    @WrapOperation(
+        method = "submitNameTag(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitNameTag(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/phys/Vec3;ILnet/minecraft/network/chat/Component;ZIDLnet/minecraft/client/renderer/state/CameraRenderState;)V", ordinal = 1)
+    )
+    private void polynametag$pingAbove(SubmitNodeCollector collector, PoseStack poseStack, Vec3 attachment, int yOffset, Component name, boolean seeThrough, int light, double distanceSq, CameraRenderState camera, Operation<Void> original, @Local(argsOnly = true) AvatarRenderState state) {
+        original.call(collector, poseStack, attachment, yOffset, name, seeThrough, light, distanceSq, camera);
+        Component ping = NametagRenderer.pingLine(state.id);
+        if (ping != null) {
+            poseStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
+            original.call(collector, poseStack, attachment, yOffset, ping, seeThrough, light, distanceSq, camera);
+        }
+    }
 }
 //?} elif > 1.8.9 {
-/*import com.llamalad7.mixinextras.sugar.Local;
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,11 +66,29 @@ public abstract class Mixin_ShowPing {
     private Component polynametag$showPing(Component name, @Local(argsOnly = true) AbstractClientPlayer player) {
         return NametagRenderer.withPing(player, name);
     }
+
+    @WrapOperation(
+        method = "renderNameTag(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;renderNameTag(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V", ordinal = 1)
+    )
+    private void polynametag$pingAbove(PlayerRenderer renderer, Entity entity, Component name, PoseStack poseStack, MultiBufferSource buffers, int light, float partialTick, Operation<Void> original) {
+        original.call(renderer, entity, name, poseStack, buffers, light, partialTick);
+        Component ping = NametagRenderer.pingLine(entity);
+        if (ping != null) {
+            poseStack.pushPose();
+            poseStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
+            original.call(renderer, entity, ping, poseStack, buffers, light, partialTick);
+            poseStack.popPose();
+        }
+    }
 }
 *///?} else {
-/*import com.llamalad7.mixinextras.sugar.Local;
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.entity.PlayerRenderer;
+import net.minecraft.entity.Entity;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -59,6 +103,18 @@ public abstract class Mixin_ShowPing {
     )
     private String polynametag$showPing(String name, @Local(argsOnly = true) ClientPlayerEntity player) {
         return NametagRenderer.withPing(player, name);
+    }
+
+    @WrapOperation(
+        method = "renderNameTag(Lnet/minecraft/client/entity/living/player/ClientPlayerEntity;DDDLjava/lang/String;FD)V",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/LivingEntityRenderer;renderNameTag(Lnet/minecraft/entity/Entity;DDDLjava/lang/String;FD)V")
+    )
+    private void polynametag$pingAbove(PlayerRenderer renderer, Entity entity, double x, double y, double z, String name, float scale, double distanceSq, Operation<Void> original) {
+        original.call(renderer, entity, x, y, z, name, scale, distanceSq);
+        String ping = NametagRenderer.pingLine(entity);
+        if (ping != null) {
+            original.call(renderer, entity, x, y + NametagRenderer.pingLineOffset(scale), z, ping, scale, distanceSq);
+        }
     }
 }
 *///?}
