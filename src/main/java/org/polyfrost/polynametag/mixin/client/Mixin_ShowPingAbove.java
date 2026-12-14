@@ -28,7 +28,7 @@ public abstract class Mixin_ShowPingAbove {
         original.call(collector, poseStack, attachment, yOffset, name, seeThrough, light, camera);
         Component ping = NametagRenderer.pingLine(state instanceof AvatarRenderState avatar ? avatar.id : -1);
         if (ping != null) {
-            poseStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
+            poseStack.translate(0.0F, NametagRenderer.pingLineOffset(0.025F), 0.0F);
             original.call(collector, poseStack, attachment, yOffset, ping, seeThrough, light, camera);
         }
     }
@@ -41,7 +41,7 @@ public abstract class Mixin_ShowPingAbove {
         original.call(collector, poseStack, attachment, yOffset, name, seeThrough, light, distanceSq, camera);
         Component ping = NametagRenderer.pingLine(state instanceof AvatarRenderState avatar ? avatar.id : -1);
         if (ping != null) {
-            poseStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
+            poseStack.translate(0.0F, NametagRenderer.pingLineOffset(0.025F), 0.0F);
             original.call(collector, poseStack, attachment, yOffset, ping, seeThrough, light, distanceSq, camera);
         }
     }

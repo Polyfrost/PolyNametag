@@ -54,7 +54,7 @@ object PolyNametagConfig :
             "By latency", "Black", "Dark Blue", "Dark Green", "Dark Aqua", "Dark Red", "Dark Purple", "Gold", "Gray",
             "Dark Gray", "Blue", "Green", "Aqua", "Red", "Light Purple", "Yellow", "White",
         ],
-        description = "The color of the ping text"
+        description = "The color of the ping text. Override text color replaces it"
     )
     var pingColor = 0
         get() = field.coerceIn(0, 16)

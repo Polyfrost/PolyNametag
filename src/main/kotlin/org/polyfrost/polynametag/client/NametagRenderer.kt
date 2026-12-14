@@ -315,7 +315,7 @@ object NametagRenderer {
     fun withPing(player: Entity, name: Component?): Component? {
         if (pingAbove()) return name
         val ping = ping(player) ?: return name
-        return name?.copy()?.append(Component.literal(" $ping ms").withStyle(pingColor(ping)))
+        return name?.let { Component.empty().append(it).append(Component.literal(" $ping ms").withStyle(pingColor(ping))) }
     }
 
     @JvmStatic
@@ -326,7 +326,8 @@ object NametagRenderer {
     }
 
     @JvmStatic
-    fun pingLine(entityId: Int): Component? = pingLine(Minecraft.getInstance().level?.getEntity(entityId))
+    fun pingLine(entityId: Int): Component? =
+        if (PolyNametagConfig.isShowPing && pingAbove()) pingLine(Minecraft.getInstance().level?.getEntity(entityId)) else null
     //?} else {
     /*@JvmStatic
     fun withPing(player: Entity, name: String): String {
@@ -341,10 +342,14 @@ object NametagRenderer {
         val ping = ping(player) ?: return null
         return "${pingColor(ping)}$ping ms"
     }
+    *///?}
 
     @JvmStatic
-    fun pingLineOffset(scale: Float): Double = Minecraft.getInstance().textRenderer.fontHeight * 1.15 * scale
-    *///?}
+    fun pingLineOffset(lineScale: Float): Float {
+        val paddingY = if (PolyNametagConfig.isEnabled && PolyNametagConfig.background) PolyNametagConfig.paddingY else 0.0F
+        val scale = if (PolyNametagConfig.isEnabled) PolyNametagConfig.scale else 1.0F
+        return (9.0F * 1.15F + 2.0F * paddingY) * lineScale * scale
+    }
 
     private fun pingAbove(): Boolean = PolyNametagConfig.pingPosition == 1
 
