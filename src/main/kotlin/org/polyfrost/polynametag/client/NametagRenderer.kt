@@ -393,11 +393,15 @@ object NametagRenderer {
      */
     @JvmStatic
     fun serverHidesOwnNametag(player: LivingEntity): Boolean {
-        //~ if = 1.8.9 'player.isVehicle' -> 'player.rider != null'
-        if (player.isVehicle) return true
         //~ if = 1.8.9 'player.team' -> 'player.scoreboardTeam'
-        val visibility = player.team?.nameTagVisibility
-        if (visibility == Team.Visibility.NEVER || visibility == Team.Visibility.HIDE_FOR_OWN_TEAM) return true
+        val team = player.team
+        if (team == null) {
+            //~ if = 1.8.9 'player.isVehicle' -> 'player.rider != null'
+            if (player.isVehicle) return true
+        } else {
+            val visibility = team.nameTagVisibility
+            if (visibility == Team.Visibility.NEVER || visibility == Team.Visibility.HIDE_FOR_OWN_TEAM) return true
+        }
         return hasServerNametag(player)
     }
 
