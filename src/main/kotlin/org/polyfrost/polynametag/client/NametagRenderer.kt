@@ -18,14 +18,17 @@ import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.FormattedCharSink
 //?}
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.LivingEntity
 //? if > 1.8.9 {
 import net.minecraft.world.entity.Display
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.phys.AABB
+import net.minecraft.world.scores.Team
 //?} else {
 /*import net.minecraft.client.gui.screen.inventory.menu.PlayerInventoryScreen
 import net.minecraft.entity.living.ArmorStandEntity as ArmorStand
 import net.minecraft.util.math.Box as AABB
+import net.minecraft.scoreboard.team.AbstractTeam as Team
 *///?}
 import org.polyfrost.polynametag.api.NametagStyle
 import kotlin.math.cos
@@ -383,6 +386,24 @@ object NametagRenderer {
 
     @JvmStatic
     fun currentPlayer(): Entity? = Minecraft.getInstance().player
+
+    /**
+     * Vanilla skips the team and passenger checks for the local player because it never draws its own nametag.
+     * Servers that draw custom nametags hide the vanilla one through those same signals, so the own nametag has to honour them.
+     */
+    @JvmStatic
+    fun serverHidesOwnNametag(player: LivingEntity): Boolean {
+        //~ if = 1.8.9 'player.team' -> 'player.scoreboardTeam'
+        val team = player.team
+        if (team == null) {
+            //~ if = 1.8.9 'player.isVehicle' -> 'player.rider != null'
+            if (player.isVehicle) return true
+        } else {
+            val visibility = team.nameTagVisibility
+            if (visibility == Team.Visibility.NEVER || visibility == Team.Visibility.HIDE_FOR_OWN_TEAM) return true
+        }
+        return hasServerNametag(player)
+    }
 
     @JvmStatic
     fun hasServerNametag(entity: Entity): Boolean {
