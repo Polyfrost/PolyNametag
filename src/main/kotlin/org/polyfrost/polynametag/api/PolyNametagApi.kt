@@ -9,7 +9,7 @@ import org.polyfrost.polynametag.client.PolyNametagConfig
 
 object PolyNametagApi {
     @JvmField
-    val VERSION: Int = 3
+    val VERSION: Int = 4
 
     @JvmStatic
     fun style(
@@ -27,6 +27,9 @@ object PolyNametagApi {
 
     @JvmStatic
     fun lowersSneakingNametag(entity: Entity): Boolean = NametagRenderer.lowersSneakingNametag(entity)
+
+    @JvmStatic
+    fun aboveNameHeight(entity: Entity): Float = NametagRenderer.aboveNameHeight(entity)
 
     @JvmStatic
     fun yieldBackground(yielded: Boolean) {

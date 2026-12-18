@@ -116,7 +116,7 @@ public abstract class Mixin_ShowPing {
         original.call(renderer, entity, x, y, z, name, scale, distanceSq);
         String ping = NametagRenderer.pingLine(entity);
         if (ping != null) {
-            original.call(renderer, entity, x, y + NametagRenderer.pingLineOffset(scale), z, ping, scale, distanceSq);
+            ((EntityRendererInvoker) renderer).polynametag$renderNameTag(entity, ping, x, y + NametagRenderer.pingLineOffset(scale), z, 64);
         }
     }
 }

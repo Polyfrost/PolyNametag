@@ -351,6 +351,9 @@ object NametagRenderer {
         return (9.0F * 1.15F + 2.0F * paddingY) * lineScale * scale
     }
 
+    @JvmStatic
+    fun aboveNameHeight(entity: Entity): Float = if (pingLine(entity) != null) pingLineOffset(1.0F) else 0.0F
+
     private fun pingAbove(): Boolean = PolyNametagConfig.pingPosition == 1
 
     private fun ping(player: Entity): Int? {
