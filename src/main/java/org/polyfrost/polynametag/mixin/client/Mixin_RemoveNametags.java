@@ -57,7 +57,6 @@ public abstract class Mixin_RemoveNametags {
     private boolean polynametag$shouldRenderNametag(Entity entity) {
         if (!PolyNametagConfig.isEnabled()) return true;
         if (PolyNametagConfig.isRemoveNametags()) return false;
-        //~ if = 1.8.9 'renderNames' -> 'isDisplayGui'
         if (!Minecraft.renderNames()) {
             if (entity instanceof ArmorStand) return !PolyNametagConfig.isHideArmorStandNametagsInHiddenHud();
             if (entity instanceof Player) return !PolyNametagConfig.isHidePlayerNametagsInHiddenHud();
