@@ -1,6 +1,5 @@
 package org.polyfrost.polynametag.client
 
-//~ if = 1.8.9 'net.minecraft.ChatFormatting' -> 'net.minecraft.text.Formatting as ChatFormatting'
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 //? if > 1.8.9 {
@@ -20,20 +19,18 @@ import net.minecraft.util.FormattedCharSink
 import net.minecraft.world.entity.Entity
 //? if > 1.8.9 {
 import net.minecraft.world.entity.Display
+//?} else
+//import net.minecraft.client.gui.screen.game.inventory.PlayerInventoryScreen
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.phys.AABB
-//?} else {
-/*import net.minecraft.client.gui.screen.inventory.menu.PlayerInventoryScreen
-import net.minecraft.entity.living.ArmorStandEntity as ArmorStand
-import net.minecraft.util.math.Box as AABB
-*///?}
 import org.polyfrost.polynametag.api.NametagStyle
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
 object NametagRenderer {
-    private const val FRONT_PERSPECTIVE = 2
+    //? if = 1.8.9
+    //private const val FRONT_PERSPECTIVE = 2
     private const val CORNER_SEGMENTS = 8
 
     private const val ARC_POINTS = CORNER_SEGMENTS + 1
@@ -146,6 +143,8 @@ object NametagRenderer {
     @JvmStatic
     fun showsOwnNametag(): Boolean = PolyNametagConfig.isEnabled && PolyNametagConfig.isShowOwnNametag
 
+    // only 1.8.9 lowers sneaking nametags, other versions ignore the entity and return false
+    @Suppress("FunctionOnlyReturningConstant", "UnusedParameter")
     @JvmStatic
     fun lowersSneakingNametag(entity: Entity): Boolean =
         //? if = 1.8.9 {
@@ -160,7 +159,7 @@ object NametagRenderer {
         if (!PolyNametagConfig.isEnabled || dispatcher.options?.perspective != FRONT_PERSPECTIVE) return pitch
         val cached = dispatcher.cameraPitch
         if (pitch != cached && pitch != -cached) return pitch
-        val actual = dispatcher.camera?.pitch ?: 0f
+        val actual = dispatcher.camera?.xRot ?: 0f
         if (pitch == 0f || actual == 0f) return if (pitch == cached) -pitch else pitch
         return if ((pitch > 0f) == (actual > 0f)) -pitch else pitch
         *///?} else
@@ -401,12 +400,11 @@ object NametagRenderer {
         //~ if = 1.8.9 'entity.scoreboardName' -> 'entity.name'
         val name = entity.scoreboardName
         return level.getEntities(entity, box) {
-            //~ if = 1.8.9 'stripFormatting(nametagText(it))' -> 'strip(nametagText(it!!))'
             it !== entity && ChatFormatting.stripFormatting(nametagText(it))?.contains(name) == true
         }.isNotEmpty()
     }
 
-    private fun nametagText(entity: Entity): String? = when (entity) {
+    private fun nametagText(entity: Entity?): String? = when (entity) {
         //? if > 1.8.9
         is Display.TextDisplay -> entity.textRenderState()?.text()?.string
         //~ if = 1.8.9 'entity.customName?.string' -> 'entity.customName'

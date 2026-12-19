@@ -8,6 +8,8 @@ import org.polyfrost.polynametag.client.PolyNametagConfig
 *///?}
 
 object PolyNametagApi {
+    // a const would be inlined into callers, which have to read the installed API version
+    @Suppress("MayBeConstant")
     @JvmField
     val VERSION: Int = 3
 
@@ -33,6 +35,8 @@ object PolyNametagApi {
         NametagRenderer.backgroundYielded = yielded
     }
 
+    // only 1.8.9 can draw over translucent blocks, other versions always return false
+    @Suppress("FunctionOnlyReturningConstant")
     @JvmStatic
     fun drawsOverTranslucent(): Boolean =
         //? if = 1.8.9 {

@@ -1,10 +1,10 @@
 package org.polyfrost.polynametag.client
 
 //? if = 1.8.9 {
-/*import dev.rdh.argentum.api.render.entity.NameTagBatching
+/*import com.mojang.blaze3d.platform.GlStateManager
+import dev.rdh.argentum.api.render.entity.NameTagBatching
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.render.platform.GLX
-import net.minecraft.client.render.platform.GlStateManager
 import net.minecraft.world.entity.Entity
 import java.util.function.BooleanSupplier
 
