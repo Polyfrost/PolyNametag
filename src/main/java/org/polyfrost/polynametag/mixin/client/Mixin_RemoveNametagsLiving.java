@@ -21,11 +21,7 @@ public abstract class Mixin_RemoveNametagsLiving<T extends LivingEntity> {
         return PolyNametagConfig.isHideEntityNametagsInHiddenHud();
     }
     //?} else {
-    /*@ModifyExpressionValue(
-        method = /^? if >=1.21.4 {^/ "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z" /^?} else {^/ /^"shouldShowName(Lnet/minecraft/world/entity/LivingEntity;)Z" ^//^?}^/,
-        //~ if = 1.8.9 'renderNames' -> 'isDisplayGui'
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;renderNames()Z")
-    )
+    /*@ModifyExpressionValue(method = /^? if >=1.21.4 {^/ "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z" /^?} else {^/ /^"shouldShowName(Lnet/minecraft/world/entity/LivingEntity;)Z" ^//^?}^/, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;renderNames()Z"))
     private boolean polynametag$hiddenHudVisibility(boolean renderNames, T livingEntity) {
         if (renderNames || !PolyNametagConfig.isEnabled()) return renderNames;
         if (livingEntity instanceof ArmorStand) return !PolyNametagConfig.isHideArmorStandNametagsInHiddenHud();
