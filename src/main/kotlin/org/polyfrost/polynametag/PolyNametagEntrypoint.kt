@@ -4,8 +4,7 @@ import net.fabricmc.api.ClientModInitializer
 import org.polyfrost.polynametag.client.PolyNametagClient
 
 class PolyNametagEntrypoint : ClientModInitializer {
-    override
-    fun onInitializeClient() {
+    override fun onInitializeClient() {
         PolyNametagClient.initialize()
     }
 }

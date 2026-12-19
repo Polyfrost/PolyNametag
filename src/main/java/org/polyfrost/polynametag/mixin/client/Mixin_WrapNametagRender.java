@@ -38,12 +38,12 @@ public abstract class Mixin_WrapNametagRender {
 
     @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = POLYNAMETAG$TEXT_INIT), index = 2)
     private static FormattedCharSequence polynametag$markText(
-        FormattedCharSequence text,
-        @Local(name = "x", argsOnly = true) float x,
-        @Local(name = "y", argsOnly = true) float y,
-        @Local(name = "color", argsOnly = true) int color,
-        @Local(name = "backgroundColor", argsOnly = true) int backgroundColor,
-        @Local(name = "displayMode", argsOnly = true) Font.DisplayMode displayMode
+            FormattedCharSequence text,
+            @Local(name = "x", argsOnly = true) float x,
+            @Local(name = "y", argsOnly = true) float y,
+            @Local(name = "color", argsOnly = true) int color,
+            @Local(name = "backgroundColor", argsOnly = true) int backgroundColor,
+            @Local(name = "displayMode", argsOnly = true) Font.DisplayMode displayMode
     ) {
         if (NametagRenderer.getBackgroundYielded()) {
             return text;
@@ -119,8 +119,8 @@ public abstract class Mixin_WrapNametagRender {
         //method = "renderNameTag",
         at = @At(
             value = "INVOKE",
-			//~ if < 26.1 'Matrix4fc' -> 'Matrix4f'
-			//~ if < 1.21.8 ')V' -> ')I'
+            //~ if < 26.1 'Matrix4fc' -> 'Matrix4f'
+            //~ if < 1.21.8 ')V' -> ')I'
             target = "Lnet/minecraft/client/gui/Font;drawInBatch(Lnet/minecraft/network/chat/Component;FFIZLorg/joml/Matrix4fc;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/gui/Font$DisplayMode;II)V"
         )
     )
@@ -132,7 +132,7 @@ public abstract class Mixin_WrapNametagRender {
         float y,
         int color,
         boolean shadow,
-		//~ if < 26.1 'Matrix4fc' -> 'Matrix4f'
+        //~ if < 26.1 'Matrix4fc' -> 'Matrix4f'
         Matrix4fc matrix,
         MultiBufferSource bufferSource,
         Font.DisplayMode displayMode,

@@ -181,10 +181,14 @@ object NametagRenderer {
         val out = quadScratch
 
         if (radius <= 0.0F) {
-            out[0] = x0; out[1] = y1
-            out[2] = x1; out[3] = y1
-            out[4] = x1; out[5] = y0
-            out[6] = x0; out[7] = y0
+            out[0] = x0
+            out[1] = y1
+            out[2] = x1
+            out[3] = y1
+            out[4] = x1
+            out[5] = y0
+            out[6] = x0
+            out[7] = y0
             return 8
         }
 
@@ -198,20 +202,28 @@ object NametagRenderer {
             o = strip(out, o, y0 + inner, innerInset, y0 + outer, outerInset, x0, x1)
             o = strip(out, o, y1 - outer, outerInset, y1 - inner, innerInset, x0, x1)
         }
-        out[o++] = x0; out[o++] = y1 - radius
-        out[o++] = x1; out[o++] = y1 - radius
-        out[o++] = x1; out[o++] = y0 + radius
-        out[o++] = x0; out[o++] = y0 + radius
+        out[o++] = x0
+        out[o++] = y1 - radius
+        out[o++] = x1
+        out[o++] = y1 - radius
+        out[o++] = x1
+        out[o++] = y0 + radius
+        out[o++] = x0
+        out[o++] = y0 + radius
         return o
     }
 
     // Same corner order as the plain rect, so it isn't culled
     private fun strip(out: FloatArray, start: Int, lowY: Float, lowInset: Float, highY: Float, highInset: Float, x0: Float, x1: Float): Int {
         var o = start
-        out[o++] = x0 + lowInset; out[o++] = lowY
-        out[o++] = x1 - lowInset; out[o++] = lowY
-        out[o++] = x1 - highInset; out[o++] = highY
-        out[o++] = x0 + highInset; out[o++] = highY
+        out[o++] = x0 + lowInset
+        out[o++] = lowY
+        out[o++] = x1 - lowInset
+        out[o++] = lowY
+        out[o++] = x1 - highInset
+        out[o++] = highY
+        out[o++] = x0 + highInset
+        out[o++] = highY
         return o
     }
 
@@ -231,18 +243,30 @@ object NametagRenderer {
         val out = rectScratch
 
         if (radius <= 0.0F) {
-            out[0] = x0; out[1] = y0; out[2] = x1; out[3] = y1
+            out[0] = x0
+            out[1] = y0
+            out[2] = x1
+            out[3] = y1
             return 4
         }
 
         var o = 0
-        out[o++] = x0; out[o++] = y0 + radius; out[o++] = x1; out[o++] = y1 - radius
+        out[o++] = x0
+        out[o++] = y0 + radius
+        out[o++] = x1
+        out[o++] = y1 - radius
         for (i in 0 until CORNER_SEGMENTS) {
             val top = radius - radius * BAND_COS[i]
             val bottom = radius - radius * BAND_COS[i + 1]
             val inset = radius - radius * BAND_SIN[i]
-            out[o++] = x0 + inset; out[o++] = y0 + top; out[o++] = x1 - inset; out[o++] = y0 + bottom
-            out[o++] = x0 + inset; out[o++] = y1 - bottom; out[o++] = x1 - inset; out[o++] = y1 - top
+            out[o++] = x0 + inset
+            out[o++] = y0 + top
+            out[o++] = x1 - inset
+            out[o++] = y0 + bottom
+            out[o++] = x0 + inset
+            out[o++] = y1 - bottom
+            out[o++] = x1 - inset
+            out[o++] = y1 - top
         }
         return o
     }
@@ -293,10 +317,13 @@ object NametagRenderer {
         }
         val result = Component.empty()
         //~ if < 26.4 'visitWithoutResult' -> 'visit'
-        original.visitWithoutResult(FormattedText.StyledContentConsumer<Unit> { style, text ->
-            result.append(Component.literal(COLOR_CODE.replace(text, "§r")).setStyle(style.withColor(null as TextColor?)))
-            Optional.empty()
-        }, Style.EMPTY)
+        original.visitWithoutResult(
+            FormattedText.StyledContentConsumer<Unit> { style, text ->
+                result.append(Component.literal(COLOR_CODE.replace(text, "§r")).setStyle(style.withColor(null as TextColor?)))
+                Optional.empty()
+            },
+            Style.EMPTY
+        )
         return result
     }
     //?} else {
@@ -407,8 +434,10 @@ object NametagRenderer {
     private fun nametagText(entity: Entity?): String? = when (entity) {
         //? if > 1.8.9
         is Display.TextDisplay -> entity.textRenderState()?.text()?.string
+
         //~ if = 1.8.9 'entity.customName?.string' -> 'entity.customName'
         is ArmorStand -> if (entity.isCustomNameVisible) entity.customName?.string else null
+
         else -> null
     }
 

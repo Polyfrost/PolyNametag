@@ -16,15 +16,16 @@ import java.util.List;
 
 @Mixin(targets = "net.minecraft.client.renderer.feature.TextFeatureRenderer")
 public abstract class Mixin_RenderBackgroundShape
-    extends RenderTypeFeatureRenderer<TextFeatureRenderer.Submit> {
+        extends
+            RenderTypeFeatureRenderer<TextFeatureRenderer.Submit> {
 
     // draws the shape before glyphs are built and extends the feature renderer superclass so inherited getVertexBuilder is callable.
     // TextFeatureRenderer is shared with signs, text displays and map labels, so only text marked by the nametag submit path is restyled.
     @Inject(method = "buildGroup", at = @At("HEAD"))
     private void polynametag$drawShapedBackground(
-        FeatureFrameContext context,
-        List<TextFeatureRenderer.Submit> submits,
-        CallbackInfo ci
+            FeatureFrameContext context,
+            List<TextFeatureRenderer.Submit> submits,
+            CallbackInfo ci
     ) {
         for (TextFeatureRenderer.Submit submit : submits) {
             if (!(submit.content() instanceof TextFeatureRenderer.Content.Text text)) {
@@ -40,17 +41,17 @@ public abstract class Mixin_RenderBackgroundShape
             int count = NametagRenderer.backgroundRects(style);
             for (int i = 0; i < count; i += 4) {
                 TextRenderable background = context.font().prepareBackground(
-                    rects[i],
-                    rects[i + 1],
-                    rects[i + 2],
-                    rects[i + 3],
-                    argb
+                        rects[i],
+                        rects[i + 1],
+                        rects[i + 2],
+                        rects[i + 3],
+                        argb
                 );
                 background.render(
-                    submit.pose(),
-                    getVertexBuilder(background.renderType(submit.displayMode())),
-                    submit.lightCoords(),
-                    false
+                        submit.pose(),
+                        getVertexBuilder(background.renderType(submit.displayMode())),
+                        submit.lightCoords(),
+                        false
                 );
             }
         }
