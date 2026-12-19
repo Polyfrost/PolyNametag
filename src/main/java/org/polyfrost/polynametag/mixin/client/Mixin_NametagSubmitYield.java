@@ -27,7 +27,4 @@ public abstract class Mixin_NametagSubmitYield implements BackgroundYieldHolder 
         return polynametag$backgroundYielded;
     }
 }
-*///?} else {
-public abstract class Mixin_NametagSubmitYield {
-}
-//?}
+*///?}
