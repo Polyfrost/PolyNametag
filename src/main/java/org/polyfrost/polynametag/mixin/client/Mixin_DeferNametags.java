@@ -1,8 +1,8 @@
 package org.polyfrost.polynametag.mixin.client;
 
 //? if = 1.8.9 {
-/*import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.platform.GlStateManager;
+/*import com.mojang.blaze3d.platform.GlStateManager;
+import net.minecraft.client.renderer.GameRenderer;
 import org.polyfrost.polynametag.client.NametagDeferral;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -21,7 +21,7 @@ public abstract class Mixin_DeferNametags {
 
     @Inject(
         method = "render(IFJ)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/world/WorldRenderer;renderEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/render/Culler;F)V")
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;F)V")
     )
     private void polynametag$beginEntities(CallbackInfo ci) {
         NametagDeferral.beginEntities();
@@ -29,7 +29,7 @@ public abstract class Mixin_DeferNametags {
 
     @Inject(
         method = "render(IFJ)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/world/WorldRenderer;renderEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/render/Culler;F)V", shift = At.Shift.AFTER)
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;F)V", shift = At.Shift.AFTER)
     )
     private void polynametag$endEntities(CallbackInfo ci) {
         NametagDeferral.endEntities();
@@ -42,7 +42,7 @@ public abstract class Mixin_DeferNametags {
 
     @Inject(
         method = "render(IFJ)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GlStateManager;disableFog()V", ordinal = 0),
+        at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/GlStateManager;disableFog()V", ordinal = 0),
         slice = @Slice(from = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiler/Profiler;swap(Ljava/lang/String;)V", args = "ldc=translucent"))
     )
     private void polynametag$drawNametags(CallbackInfo ci) {
@@ -56,7 +56,4 @@ public abstract class Mixin_DeferNametags {
         GlStateManager.disableLighting();
     }
 }
-*///?} else {
-public abstract class Mixin_DeferNametags {
-}
-//?}
+*///?}

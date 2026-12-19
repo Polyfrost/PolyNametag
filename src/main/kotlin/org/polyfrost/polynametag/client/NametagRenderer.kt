@@ -1,13 +1,11 @@
 package org.polyfrost.polynametag.client
 
-//~ if = 1.8.9 'net.minecraft.ChatFormatting' -> 'net.minecraft.text.Formatting as ChatFormatting'
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 //? if > 1.8.9 {
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
-import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
@@ -20,25 +18,21 @@ import java.util.Optional
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.FormattedCharSink
 //?}
+import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 //? if > 1.8.9 {
 import net.minecraft.world.entity.Display
+import net.minecraft.world.scores.Team
+//?} else {
+/*import net.minecraft.client.gui.screen.game.inventory.PlayerInventoryScreen
+import net.minecraft.scoreboard.team.AbstractTeam as Team
+import net.minecraft.text.LiteralText
+*///?}
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.scores.PlayerTeam
-import net.minecraft.world.scores.Team
-//?} else {
-/*import net.minecraft.client.gui.screen.inventory.menu.PlayerInventoryScreen
-import net.minecraft.entity.living.ArmorStandEntity as ArmorStand
-import net.minecraft.entity.living.player.PlayerEntity as Player
-import net.minecraft.util.math.Box as AABB
-import net.minecraft.scoreboard.team.AbstractTeam as Team
-import net.minecraft.scoreboard.team.Team as PlayerTeam
-import net.minecraft.text.LiteralText
-import net.minecraft.text.Text as Component
-*///?}
 import org.polyfrost.polynametag.api.NametagStyle
 import java.lang.ref.WeakReference
 import kotlin.math.cos
@@ -47,7 +41,8 @@ import kotlin.math.min
 import kotlin.math.sin
 
 object NametagRenderer {
-    private const val FRONT_PERSPECTIVE = 2
+    //? if = 1.8.9
+    //private const val FRONT_PERSPECTIVE = 2
     private const val CORNER_SEGMENTS = 8
 
     private const val ARC_POINTS = CORNER_SEGMENTS + 1
@@ -167,6 +162,8 @@ object NametagRenderer {
     @JvmStatic
     fun showsOwnNametag(): Boolean = PolyNametagConfig.isEnabled && PolyNametagConfig.isShowOwnNametag
 
+    // only 1.8.9 lowers sneaking nametags, other versions ignore the entity and return false
+    @Suppress("FunctionOnlyReturningConstant", "UnusedParameter")
     @JvmStatic
     fun lowersSneakingNametag(entity: Entity): Boolean =
         //? if = 1.8.9 {
@@ -181,7 +178,7 @@ object NametagRenderer {
         if (!PolyNametagConfig.isEnabled || dispatcher.options?.perspective != FRONT_PERSPECTIVE) return pitch
         val cached = dispatcher.cameraPitch
         if (pitch != cached && pitch != -cached) return pitch
-        val actual = dispatcher.camera?.pitch ?: 0f
+        val actual = dispatcher.camera?.xRot ?: 0f
         if (pitch == 0f || actual == 0f) return if (pitch == cached) -pitch else pitch
         return if ((pitch > 0f) == (actual > 0f)) -pitch else pitch
         *///?} else
@@ -203,10 +200,14 @@ object NametagRenderer {
         val out = quadScratch
 
         if (radius <= 0.0F) {
-            out[0] = x0; out[1] = y1
-            out[2] = x1; out[3] = y1
-            out[4] = x1; out[5] = y0
-            out[6] = x0; out[7] = y0
+            out[0] = x0
+            out[1] = y1
+            out[2] = x1
+            out[3] = y1
+            out[4] = x1
+            out[5] = y0
+            out[6] = x0
+            out[7] = y0
             return 8
         }
 
@@ -220,20 +221,28 @@ object NametagRenderer {
             o = strip(out, o, y0 + inner, innerInset, y0 + outer, outerInset, x0, x1)
             o = strip(out, o, y1 - outer, outerInset, y1 - inner, innerInset, x0, x1)
         }
-        out[o++] = x0; out[o++] = y1 - radius
-        out[o++] = x1; out[o++] = y1 - radius
-        out[o++] = x1; out[o++] = y0 + radius
-        out[o++] = x0; out[o++] = y0 + radius
+        out[o++] = x0
+        out[o++] = y1 - radius
+        out[o++] = x1
+        out[o++] = y1 - radius
+        out[o++] = x1
+        out[o++] = y0 + radius
+        out[o++] = x0
+        out[o++] = y0 + radius
         return o
     }
 
     // Same corner order as the plain rect, so it isn't culled
     private fun strip(out: FloatArray, start: Int, lowY: Float, lowInset: Float, highY: Float, highInset: Float, x0: Float, x1: Float): Int {
         var o = start
-        out[o++] = x0 + lowInset; out[o++] = lowY
-        out[o++] = x1 - lowInset; out[o++] = lowY
-        out[o++] = x1 - highInset; out[o++] = highY
-        out[o++] = x0 + highInset; out[o++] = highY
+        out[o++] = x0 + lowInset
+        out[o++] = lowY
+        out[o++] = x1 - lowInset
+        out[o++] = lowY
+        out[o++] = x1 - highInset
+        out[o++] = highY
+        out[o++] = x0 + highInset
+        out[o++] = highY
         return o
     }
 
@@ -253,18 +262,30 @@ object NametagRenderer {
         val out = rectScratch
 
         if (radius <= 0.0F) {
-            out[0] = x0; out[1] = y0; out[2] = x1; out[3] = y1
+            out[0] = x0
+            out[1] = y0
+            out[2] = x1
+            out[3] = y1
             return 4
         }
 
         var o = 0
-        out[o++] = x0; out[o++] = y0 + radius; out[o++] = x1; out[o++] = y1 - radius
+        out[o++] = x0
+        out[o++] = y0 + radius
+        out[o++] = x1
+        out[o++] = y1 - radius
         for (i in 0 until CORNER_SEGMENTS) {
             val top = radius - radius * BAND_COS[i]
             val bottom = radius - radius * BAND_COS[i + 1]
             val inset = radius - radius * BAND_SIN[i]
-            out[o++] = x0 + inset; out[o++] = y0 + top; out[o++] = x1 - inset; out[o++] = y0 + bottom
-            out[o++] = x0 + inset; out[o++] = y1 - bottom; out[o++] = x1 - inset; out[o++] = y1 - top
+            out[o++] = x0 + inset
+            out[o++] = y0 + top
+            out[o++] = x1 - inset
+            out[o++] = y0 + bottom
+            out[o++] = x0 + inset
+            out[o++] = y1 - bottom
+            out[o++] = x1 - inset
+            out[o++] = y1 - top
         }
         return o
     }
@@ -315,10 +336,13 @@ object NametagRenderer {
         }
         val result = Component.empty()
         //~ if < 26.4 'visitWithoutResult' -> 'visit'
-        original.visitWithoutResult(FormattedText.StyledContentConsumer<Unit> { style, text ->
-            result.append(Component.literal(COLOR_CODE.replace(text, "§r")).setStyle(style.withColor(null as TextColor?)))
-            Optional.empty()
-        }, Style.EMPTY)
+        original.visitWithoutResult(
+            FormattedText.StyledContentConsumer<Unit> { style, text ->
+                result.append(Component.literal(COLOR_CODE.replace(text, "§r")).setStyle(style.withColor(null as TextColor?)))
+                Optional.empty()
+            },
+            Style.EMPTY
+        )
         return result
     }
     //?} else {
@@ -380,7 +404,9 @@ object NametagRenderer {
     private fun pingText(ping: Int): String = "${pingColor(ping)}$ping ms"
     *///?}
 
-    /** The name, then the ping line if it goes above. Uses a sample ping outside of a world. */
+    /**
+     * The name, then the ping line if it goes above. Uses a sample ping outside of a world.
+     */
     //~ if = 1.8.9 'Component' -> 'String'
     fun previewLines(player: Entity?, name: Component): List<Component> {
         if (!showsPing()) return listOf(name)
@@ -408,7 +434,7 @@ object NametagRenderer {
 
     private fun ping(player: Entity): Int? {
         if (!showsPing()) return null
-        //~ if = 1.8.9 'connection?.getPlayerInfo(player.uuid)?.latency' -> 'networkHandler?.getOnlinePlayer(player.uuid)?.ping'
+        //~ if = 1.8.9 'latency' -> 'ping'
         return Minecraft.getInstance().connection?.getPlayerInfo(player.uuid)?.latency?.takeIf { it >= 0 }
     }
 
@@ -509,10 +535,7 @@ object NametagRenderer {
     private fun ownNickname(): String? {
         val minecraft = Minecraft.getInstance()
         val player = minecraft.player ?: return null
-        //? if > 1.8.9 {
         val listed = minecraft.connection?.getPlayerInfo(player.uuid)?.profile?.name
-        //?} else
-        //val listed = minecraft.networkHandler?.getOnlinePlayer(player.uuid)?.profile?.name
         //~ if = 1.8.9 'player.scoreboardName' -> 'player.name'
         return listed?.takeIf { it != player.scoreboardName && USERNAME.matches(it) }
     }
@@ -521,7 +544,7 @@ object NametagRenderer {
         //? if > 1.8.9 {
         ownNickname()?.let { player.level().scoreboard.getPlayersTeam(it) } ?: player.team
         //?} else
-        //ownNickname()?.let { player.world.scoreboard.getTeamOfMember(it) } ?: player.scoreboardTeam
+        //ownNickname()?.let { player.world.scoreboard.getTeamOfMember(it) } ?: player.team
 
     @JvmStatic
     fun ownDisplayName(original: Component, entity: Entity): Component {
@@ -563,7 +586,6 @@ object NametagRenderer {
      */
     @JvmStatic
     fun hasServerNametag(entity: Entity, anyText: Boolean): Boolean {
-        //~ if = 1.8.9 'tickCount' -> 'ticks'
         val tick = entity.tickCount
         if (searchedEntity.get() !== entity) {
             searchedEntity = WeakReference(entity)
@@ -593,9 +615,8 @@ object NametagRenderer {
         val name = entity.scoreboardName
         val nickname = if (entity === currentPlayer()) ownNickname() else null
         return level.getEntities(entity, box) {
-            //~ if = 1.8.9 'stripFormatting(nametagText(it))' -> 'strip(nametagText(it!!))'
             val text = if (it !== entity) ChatFormatting.stripFormatting(nametagText(it)) else null
-            //~ if = 1.8.9 'it.vehicle' -> 'it!!.vehicle'
+            //~ if = 1.8.9 'it.vehicle' -> 'it?.vehicle'
             val vehicle = it.vehicle
             if (text == null) false
             // Text riding another player is that player's nametag
@@ -604,11 +625,13 @@ object NametagRenderer {
         }.isNotEmpty()
     }
 
-    private fun nametagText(entity: Entity): String? = when (entity) {
+    private fun nametagText(entity: Entity?): String? = when (entity) {
         //? if > 1.8.9
         is Display.TextDisplay -> entity.textRenderState()?.text()?.string
+
         //~ if = 1.8.9 'entity.customName?.string' -> 'entity.customName'
         is ArmorStand -> if (entity.isCustomNameVisible) entity.customName?.string else null
+
         else -> null
     }
 

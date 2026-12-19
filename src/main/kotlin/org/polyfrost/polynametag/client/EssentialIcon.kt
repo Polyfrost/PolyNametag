@@ -27,12 +27,15 @@ object EssentialIcon {
     fun width(entity: Entity): Float = width { entity.takeIf { drawingPlayerName?.invoke(null) == true } }
     *///?}
 
+    // reflection only returns the raw type, Essential declares the field as ThreadLocal<Boolean>
     @Suppress("UNCHECKED_CAST")
     private val drawingName = runCatching {
         Class.forName("gg.essential.handlers.OnlineIndicator").getField("currentlyDrawingPlayerEntityName").get(null) as ThreadLocal<Boolean>
     }.getOrNull()
 
-    /** Essential puts its icon on every line drawn before it sees the vanilla name call return, including the ping line. */
+    /**
+     * Essential puts its icon on every line drawn before it sees the vanilla name call return, including the ping line.
+     */
     @JvmStatic
     fun endName() {
         drawingName?.set(false)

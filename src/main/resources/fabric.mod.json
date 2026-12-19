@@ -25,6 +25,7 @@
 	"mixins": [
 		"mixins.${mod_id}.json"
 	],
+	"accessWidener": "${mod_id}.ct",
 	"depends": {
 		"minecraft": "${minecraft_version_range}",
 		"fabricloader": ">=${loader_version}",

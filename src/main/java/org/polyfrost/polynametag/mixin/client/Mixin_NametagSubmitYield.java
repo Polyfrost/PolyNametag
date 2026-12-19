@@ -59,7 +59,4 @@ public abstract class Mixin_NametagSubmitYield implements BackgroundYieldHolder 
         backgroundColor = NametagRenderer.vanillaBackgroundColor(polynametag$vanillaBackground);
     }
 }
-*///?} else {
-public abstract class Mixin_NametagSubmitYield {
-}
-//?}
+*///?}
