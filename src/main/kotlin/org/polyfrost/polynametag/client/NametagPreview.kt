@@ -156,8 +156,14 @@ object NametagPreview : ConfigPreview {
     }
     *///?}
 
+    private fun vanillaBackground(): Int =
+        //? if > 1.8.9 {
+        Minecraft.getInstance().options.getBackgroundColor(0.25F)
+        //?} else
+        //NametagRenderer.LEGACY_BACKGROUND
+
     private fun style(textWidth: Float): NametagStyle =
-        NametagRenderer.resolve(-1, false, NametagRenderer.LEGACY_BACKGROUND, false, -textWidth / 2.0F, 0.0F, textWidth)
+        NametagRenderer.resolve(-1, false, vanillaBackground(), false, -textWidth / 2.0F, 0.0F, textWidth)
 
     private fun pixelsPerBlock(height: Int): Int = (height * 0.36F).toInt()
 
