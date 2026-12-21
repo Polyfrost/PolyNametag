@@ -327,7 +327,7 @@ object NametagRenderer {
 
     @JvmStatic
     fun pingLineOffset(lineScale: Float): Float {
-        val paddingY = if (PolyNametagConfig.isEnabled && PolyNametagConfig.background) PolyNametagConfig.paddingY else 0.0F
+        val paddingY = if (PolyNametagConfig.isEnabled && (backgroundColor(LEGACY_BACKGROUND) ushr 24) != 0) PolyNametagConfig.paddingY else 0.0F
         val scale = if (PolyNametagConfig.isEnabled) PolyNametagConfig.scale else 1.0F
         return (9.0F * 1.15F + 2.0F * paddingY) * lineScale * scale
     }
@@ -338,7 +338,7 @@ object NametagRenderer {
     private fun pingAbove(): Boolean = PolyNametagConfig.pingPosition == 1
 
     private fun ping(player: Entity): Int? {
-        if (!PolyNametagConfig.isEnabled || !PolyNametagConfig.isShowPing) {
+        if (!PolyNametagConfig.isEnabled || !PolyNametagConfig.isShowPing || PolyNametagConfig.isRemoveNametags) {
             return null
         }
         return Minecraft.getInstance().networkHandler?.getOnlinePlayer(player.uuid)?.ping?.takeIf { it >= 0 }
