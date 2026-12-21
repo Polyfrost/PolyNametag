@@ -9,7 +9,11 @@ import org.polyfrost.polynametag.client.PolyNametagConfig
 
 object PolyNametagApi {
     @JvmField
-    val VERSION: Int = 4
+    //? if = 1.8.9 {
+    /*val VERSION: Int = 4
+    *///?} else {
+    val VERSION: Int = 3
+    //?}
 
     @JvmStatic
     fun style(
