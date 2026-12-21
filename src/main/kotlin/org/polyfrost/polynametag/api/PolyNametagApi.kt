@@ -28,8 +28,10 @@ object PolyNametagApi {
     @JvmStatic
     fun lowersSneakingNametag(entity: Entity): Boolean = NametagRenderer.lowersSneakingNametag(entity)
 
-    @JvmStatic
+    //? if = 1.8.9 {
+    /*@JvmStatic
     fun aboveNameHeight(entity: Entity): Float = NametagRenderer.aboveNameHeight(entity)
+    *///?}
 
     @JvmStatic
     fun yieldBackground(yielded: Boolean) {

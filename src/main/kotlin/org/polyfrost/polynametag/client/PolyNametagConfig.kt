@@ -40,7 +40,8 @@ object PolyNametagConfig :
     @Switch(title = "Show own nametag", description = "Whether to show your own nametag")
     var isShowOwnNametag = true
 
-    @JvmStatic
+    //? if = 1.8.9 {
+    /*@JvmStatic
     @Switch(title = "Show ping", description = "Show each player's ping from the player list next to their nametag")
     var isShowPing = false
 
@@ -58,6 +59,7 @@ object PolyNametagConfig :
     )
     var pingColor = 0
         get() = field.coerceIn(0, 16)
+    *///?}
 
     @JvmStatic
     @Switch(title = "Show in inventory")
@@ -121,8 +123,10 @@ object PolyNametagConfig :
 //            }
 //        }
         addDependency("isShowInInventory", "isShowOwnNametag")
-        addDependency("pingPosition", "isShowPing")
+        //? if = 1.8.9 {
+        /*addDependency("pingPosition", "isShowPing")
         addDependency("pingColor", "isShowPing")
+        *///?}
 
         addDependency("rounded", "background")
         addDependency("cornerRadius", "rounded")

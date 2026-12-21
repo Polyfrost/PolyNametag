@@ -1,91 +1,6 @@
 package org.polyfrost.polynametag.mixin.client;
 
-//? if >= 1.21.11 {
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-//? if < 26.1
-//import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Avatar;
-import net.minecraft.world.phys.Vec3;
-import org.polyfrost.polynametag.client.NametagRenderer;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-@Mixin(AvatarRenderer.class)
-public abstract class Mixin_ShowPing {
-    @Inject(
-        method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
-        at = @At("TAIL")
-    )
-    private void polynametag$showPing(Avatar avatar, AvatarRenderState state, float partialTick, CallbackInfo ci) {
-        state.nameTag = NametagRenderer.withPing(avatar, state.nameTag);
-    }
-
-    //? if < 26.1 {
-    /*    @WrapOperation(
-        method = "submitNameTag(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitNameTag(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/phys/Vec3;ILnet/minecraft/network/chat/Component;ZIDLnet/minecraft/client/renderer/state/CameraRenderState;)V", ordinal = 1)
-    )
-    private void polynametag$pingAbove(SubmitNodeCollector collector, PoseStack poseStack, Vec3 attachment, int yOffset, Component name, boolean seeThrough, int light, double distanceSq, CameraRenderState camera, Operation<Void> original, @Local(argsOnly = true) AvatarRenderState state) {
-        original.call(collector, poseStack, attachment, yOffset, name, seeThrough, light, distanceSq, camera);
-        Component ping = NametagRenderer.pingLine(state.id);
-        if (ping != null) {
-            poseStack.translate(0.0F, NametagRenderer.pingLineOffset(0.025F), 0.0F);
-            original.call(collector, poseStack, attachment, yOffset, ping, seeThrough, light, distanceSq, camera);
-        }
-    }
-    *///?}
-}
-//?} elif > 1.8.9 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Entity;
-import org.polyfrost.polynametag.client.NametagRenderer;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
-
-@Mixin(PlayerRenderer.class)
-public abstract class Mixin_ShowPing {
-    @ModifyVariable(
-        method = "renderNameTag(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V",
-        at = @At("HEAD"),
-        argsOnly = true
-    )
-    private Component polynametag$showPing(Component name, @Local(argsOnly = true) AbstractClientPlayer player) {
-        return NametagRenderer.withPing(player, name);
-    }
-
-    @WrapOperation(
-        method = "renderNameTag(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;renderNameTag(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V", ordinal = 1)
-    )
-    private void polynametag$pingAbove(PlayerRenderer renderer, Entity entity, Component name, PoseStack poseStack, MultiBufferSource buffers, int light, float partialTick, Operation<Void> original) {
-        original.call(renderer, entity, name, poseStack, buffers, light, partialTick);
-        Component ping = NametagRenderer.pingLine(entity);
-        if (ping != null) {
-            poseStack.pushPose();
-            poseStack.translate(0.0F, NametagRenderer.pingLineOffset(0.025F), 0.0F);
-            original.call(renderer, entity, ping, poseStack, buffers, light, partialTick);
-            poseStack.popPose();
-        }
-    }
-}
-*///?} else {
+//? if = 1.8.9 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -120,4 +35,7 @@ public abstract class Mixin_ShowPing {
         }
     }
 }
-*///?}
+*///?} else {
+public abstract class Mixin_ShowPing {
+}
+//?}

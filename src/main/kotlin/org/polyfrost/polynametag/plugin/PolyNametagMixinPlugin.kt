@@ -34,6 +34,7 @@ class PolyNametagMixinPlugin : IMixinConfigPlugin {
         add("client.Mixin_DeferNametags")
         add("client.Mixin_DeferLivingNametag")
         add("client.Mixin_DeferNametagRender")
+        add("client.Mixin_ShowPing")
         *///?}
     }
 

@@ -310,25 +310,7 @@ object NametagRenderer {
     }
     *///?}
 
-    //? if > 1.8.9 {
-    @JvmStatic
-    fun withPing(player: Entity, name: Component?): Component? {
-        if (pingAbove()) return name
-        val ping = ping(player) ?: return name
-        return name?.let { Component.empty().append(it).append(Component.literal(" $ping ms").withStyle(pingColor(ping))) }
-    }
-
-    @JvmStatic
-    fun pingLine(player: Entity?): Component? {
-        if (player == null || !pingAbove()) return null
-        val ping = ping(player) ?: return null
-        return Component.literal("$ping ms").withStyle(pingColor(ping))
-    }
-
-    @JvmStatic
-    fun pingLine(entityId: Int): Component? =
-        if (PolyNametagConfig.isShowPing && pingAbove()) pingLine(Minecraft.getInstance().level?.getEntity(entityId)) else null
-    //?} else {
+    //? if = 1.8.9 {
     /*@JvmStatic
     fun withPing(player: Entity, name: String): String {
         if (pingAbove()) return name
@@ -342,7 +324,6 @@ object NametagRenderer {
         val ping = ping(player) ?: return null
         return "${pingColor(ping)}$ping ms"
     }
-    *///?}
 
     @JvmStatic
     fun pingLineOffset(lineScale: Float): Float {
@@ -360,8 +341,7 @@ object NametagRenderer {
         if (!PolyNametagConfig.isEnabled || !PolyNametagConfig.isShowPing) {
             return null
         }
-        //~ if = 1.8.9 'connection?.getPlayerInfo(player.uuid)?.latency' -> 'networkHandler?.getOnlinePlayer(player.uuid)?.ping'
-        return Minecraft.getInstance().connection?.getPlayerInfo(player.uuid)?.latency?.takeIf { it >= 0 }
+        return Minecraft.getInstance().networkHandler?.getOnlinePlayer(player.uuid)?.ping?.takeIf { it >= 0 }
     }
 
     private fun pingColor(ping: Int): ChatFormatting = if (PolyNametagConfig.pingColor > 0) {
@@ -373,6 +353,7 @@ object NametagRenderer {
         ping < 250 -> ChatFormatting.GOLD
         else -> ChatFormatting.RED
     }
+    *///?}
 
     //? if >= 26.3 {
     // 26.3 renders nametags through TextFeatureRenderer, which is shared with signs, text displays and map
