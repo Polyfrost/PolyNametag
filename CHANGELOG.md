@@ -2,6 +2,11 @@
 - On 1.8.9, name tags can show each player's ping, after the name or on its own line above it
 - Added an API method that tells other mods how much space the ping line takes above the name
 
+## 1.5.0
+- The config page now shows a live preview
+- Added support for Minecraft 26.4.1
+- Updated to OneConfig 1.12.1
+
 ## 1.4.0
 - On 1.8.9, name tags are no longer hidden behind water, stained glass and other translucent blocks
 - Added an API method that tells other mods whether name tags draw over translucent blocks

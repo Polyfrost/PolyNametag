@@ -1,6 +1,7 @@
 package org.polyfrost.polynametag.client
 
 import org.polyfrost.oneconfig.api.config.v1.Config
+import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.annotations.Color
 import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown
 import org.polyfrost.oneconfig.api.config.v1.annotations.Slider
@@ -103,6 +104,10 @@ object PolyNametagConfig :
     @Slider(title = "Padding Y", min = 0.0F, max = 10.0F, description = "Vertical padding around the text", step = 1f)
     var paddingY = 0.0F
         get() = field.coerceIn(0.0F, 10.0F)
+
+    override fun onInitialized(tree: Tree) {
+        tree.addMetadata("preview", NametagPreview)
+    }
 
 //    private var hasMigratedPatcher = false
 
