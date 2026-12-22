@@ -22,7 +22,7 @@ public abstract class Mixin_StyleEssentialIcon {
     }
 
     @ModifyExpressionValue(
-        method = "/^drawVersionConsistentNameplatePadding/",
+        method = "/^drawVersionConsistentNameplatePadding-/",
         at = {@At(value = "CONSTANT", args = "doubleValue=-1.0"), @At(value = "CONSTANT", args = "doubleValue=9.0")},
         require = 0
     )
