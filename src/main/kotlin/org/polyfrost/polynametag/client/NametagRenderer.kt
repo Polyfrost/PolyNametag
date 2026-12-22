@@ -330,6 +330,9 @@ object NametagRenderer {
     //?}
 
     //? if > 1.8.9 {
+    @JvmStatic
+    fun iconColor(original: Int): Int = if (PolyNametagConfig.isEnabled) original or 0x00FFFFFF else original
+
     private fun ownsBackground(background: Int): Boolean = useCustomBackground() && (background ushr 24) != 0
 
     @JvmStatic

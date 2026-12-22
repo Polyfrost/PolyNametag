@@ -229,10 +229,7 @@ public abstract class Mixin_WrapNametagRender {
             text,
             x,
             NametagRenderer.translateY(y),
-            //? if >= 1.21.10 {
             NametagRenderer.textColor(color),
-            //?} else
-            //color,
             NametagRenderer.textShadow(shadow),
             matrix,
             bufferSource,
