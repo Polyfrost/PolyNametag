@@ -57,6 +57,8 @@ object NametagPreview : ConfigPreview {
         lines.forEachIndexed { line, text -> drawLine(ctx, text, width / 2.0F, lineTop(line, scale, height), scale, height) }
     }
 
+    // only 1.21.1 needs the height, to draw in front of the player
+    @Suppress("UnusedParameter")
     private fun drawLine(ctx: GuiGraphicsExtractor, text: Component, x: Float, y: Float, scale: Float, height: Int) {
         val font = Minecraft.getInstance().font
         val textWidth = font.width(text).toFloat()
@@ -95,6 +97,8 @@ object NametagPreview : ConfigPreview {
         *///?}
     }
 
+    // the 26.4 portrait widget reads the mouse position itself
+    @Suppress("UnusedParameter")
     private fun drawPlayer(ctx: GuiGraphicsExtractor, width: Int, height: Int, mouseX: Int, mouseY: Int) {
         val player = Minecraft.getInstance().player ?: return
         val scale = pixelsPerBlock(height)
