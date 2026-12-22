@@ -16,7 +16,7 @@ public abstract class Mixin_EnableSelfNametag<T extends LivingEntity> {
             return false;
         }
         if (NametagRenderer.showsOwnNametag() && livingEntity == NametagRenderer.currentPlayer()) {
-            return !NametagRenderer.hasServerNametag(livingEntity);
+            return !NametagRenderer.serverHidesOwnNametag(livingEntity);
         } else {
             return original;
         }
