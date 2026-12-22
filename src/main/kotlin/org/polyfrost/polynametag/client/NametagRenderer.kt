@@ -388,7 +388,7 @@ object NametagRenderer {
     fun currentPlayer(): Entity? = Minecraft.getInstance().player
 
     /**
-     * Vanilla skips the team and passenger checks for the local player because it never draws its own nametag.
+     * Vanilla skips the team check for the local player, and Mixin_EnableSelfNametag overrides its passenger check.
      * Servers that draw custom nametags hide the vanilla one through those same signals, so the own nametag has to honour them.
      */
     @JvmStatic
