@@ -55,7 +55,7 @@ object NametagRenderer {
     // Swapped for a reset because color codes also clear bold and italic
     private val COLOR_CODE = Regex("§[0-9a-fA-F]")
 
-    const val BACKGROUND_DEPTH = 0.01F
+    const val BACKGROUND_DEPTH = -0.01F
 
     const val LEGACY_BACKGROUND = 0x40000000
 
