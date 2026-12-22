@@ -1,5 +1,6 @@
 package org.polyfrost.polynametag.client;
 
+// Vanilla's text background types without sortOnUpload, because ImmediatelyFast draws sorted types after all text
 //? if >= 1.21.11 && < 26.2 {
 /*import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;

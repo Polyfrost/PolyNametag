@@ -151,8 +151,7 @@ public abstract class Mixin_WrapNametagRender {
         //?} else
         //boolean yielded = NametagRenderer.getBackgroundYielded();
         if (style.getOwnBackground() && !yielded) {
-            RenderType type;
-            type = seeThrough ? NametagRenderTypes.BACKGROUND_SEE_THROUGH : NametagRenderTypes.BACKGROUND;
+            RenderType type = seeThrough ? NametagRenderTypes.BACKGROUND_SEE_THROUGH : NametagRenderTypes.BACKGROUND;
             VertexConsumer consumer = bufferSource.getBuffer(type);
 
             int argb = style.getBackgroundColor();
