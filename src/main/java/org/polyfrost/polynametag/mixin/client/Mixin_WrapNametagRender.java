@@ -115,13 +115,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 ^///?}
 //~ if < 1.21.11 'rendertype.RenderType' -> 'RenderType'
 import net.minecraft.client.renderer.rendertype.RenderType;
-//? if >= 1.21.11
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.network.chat.Component;
 //~ if < 26.1 'Matrix4fc' -> 'Matrix4f'
 import org.joml.Matrix4fc;
 import org.polyfrost.polynametag.api.NametagStyle;
 import org.polyfrost.polynametag.client.NametagRenderer;
+import org.polyfrost.polynametag.client.NametagRenderTypes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -171,9 +170,7 @@ public abstract class Mixin_WrapNametagRender {
         if (style == null) {
             return;
         }
-        RenderType type;
-        //~ if < 1.21.11 'RenderTypes' -> 'RenderType'
-        type = seeThrough ? RenderTypes.textBackgroundSeeThrough() : RenderTypes.textBackground();
+        RenderType type = seeThrough ? NametagRenderTypes.BACKGROUND_SEE_THROUGH : NametagRenderTypes.BACKGROUND;
         VertexConsumer consumer = bufferSource.getBuffer(type);
 
         int argb = style.getBackgroundColor();

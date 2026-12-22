@@ -29,6 +29,10 @@ class PolyNametagMixinPlugin : IMixinConfigPlugin {
         /*add("client.Mixin_NametagSubmitYield")
         *///?}
 
+        //? if >= 1.21.11 && < 26.2 {
+        /*add("client.RenderTypeInvoker")
+        *///?}
+
         //? if = 1.8.9 {
         /*add("client.Mixin_RenderBackgroundShape")
         add("client.Mixin_FixSneakingNametag")

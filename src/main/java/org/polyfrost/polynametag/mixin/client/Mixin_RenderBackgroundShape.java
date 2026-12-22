@@ -172,7 +172,6 @@ public abstract class Mixin_RenderBackgroundShape {
                 int argb = style.getBackgroundColor();
                 // POSITION_COLOR bytes are r, g, b, a in a little-endian int
                 int abgr = argb & 0xFF00FF00 | argb >> 16 & 0xFF | (argb & 0xFF) << 16;
-                int depth = Float.floatToRawIntBits(NametagRenderer.BACKGROUND_DEPTH);
                 float[] vertices = NametagRenderer.backgroundQuadBuffer();
                 int count = NametagRenderer.backgroundQuads(style);
                 int[] data = polynametag$vertexData;
@@ -180,7 +179,7 @@ public abstract class Mixin_RenderBackgroundShape {
                 for (int i = 0, j = 0; i < count; i += 2, j += 4) {
                     data[j] = Float.floatToRawIntBits(vertices[i]);
                     data[j + 1] = Float.floatToRawIntBits(vertices[i + 1]);
-                    data[j + 2] = depth;
+                    data[j + 2] = 0;
                     data[j + 3] = abgr;
                 }
                 buffer.vertices(data);
