@@ -91,6 +91,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 //? if >= 1.21.10 {
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import org.polyfrost.polynametag.client.BackgroundYieldHolder;
@@ -110,6 +111,15 @@ import org.spongepowered.asm.mixin.injection.At;
 //~ if < 1.21.10 'feature.NameTagFeatureRenderer' -> 'entity.EntityRenderer'
 @Mixin(targets = "net.minecraft.client.renderer.feature.NameTagFeatureRenderer")
 public abstract class Mixin_WrapNametagRender {
+    //? if >= 1.21.10 {
+    //~ if < 26.1 'renderTranslucent' -> 'render'
+    @ModifyExpressionValue(method = "renderTranslucent", at = @At(value = "INVOKE", target = "Ljava/util/Iterator;next()Ljava/lang/Object;"), require = 2)
+    private Object polynametag$styleSubmitBackground(Object submit) {
+        ((BackgroundYieldHolder) submit).polynametag$styleBackground();
+        return submit;
+    }
+    //?}
+
     // PolyPlus wraps the same call on 1.21.1, so it has to see it before it is styled
     @WrapOperation(
         //? if >= 26.1 {
@@ -146,11 +156,15 @@ public abstract class Mixin_WrapNametagRender {
         //?}
     ) {
         boolean seeThrough = displayMode == Font.DisplayMode.SEE_THROUGH;
-        NametagStyle style = NametagRenderer.resolve(color, shadow, backgroundColor, seeThrough, x, y, -2.0F * x);
         //? if >= 1.21.10 {
-        boolean yielded = ((BackgroundYieldHolder) (Object) submit).polynametag$backgroundYielded();
-        //?} else
-        //boolean yielded = NametagRenderer.getBackgroundYielded();
+        BackgroundYieldHolder holder = (BackgroundYieldHolder) (Object) submit;
+        boolean yielded = holder.polynametag$backgroundYielded();
+        int vanillaBackground = holder.polynametag$vanillaBackground();
+        //?} else {
+        /^boolean yielded = NametagRenderer.getBackgroundYielded();
+        int vanillaBackground = backgroundColor;
+        ^///?}
+        NametagStyle style = NametagRenderer.resolve(color, shadow, vanillaBackground, seeThrough, x, y, -2.0F * x);
         if (style.getOwnBackground() && !yielded) {
             RenderType type;
             //~ if < 1.21.11 'RenderTypes' -> 'RenderType'
