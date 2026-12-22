@@ -105,9 +105,13 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import org.polyfrost.polynametag.client.BackgroundYieldHolder;
 //?} else {
-/^import com.llamalad7.mixinextras.sugar.Local;
+/^import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.entity.Entity;
 import org.polyfrost.polynametag.client.EssentialIcon;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 ^///?}
 //~ if < 1.21.11 'rendertype.RenderType' -> 'RenderType'
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -182,6 +186,23 @@ public abstract class Mixin_WrapNametagRender {
         }
     }
 
+    //? if < 1.21.10 {
+    /^// PolyPlus replays the score line's draw while Essential is drawing the name, so the icon is looked up here
+    @Inject(method = "renderNameTag", at = @At("HEAD"))
+    private void polynametag$captureIcon(
+        Entity entity,
+        Component name,
+        PoseStack poseStack,
+        MultiBufferSource bufferSource,
+        int packedLightCoords,
+        float partialTick,
+        CallbackInfo ci,
+        @Share("iconWidth") LocalFloatRef iconWidth
+    ) {
+        iconWidth.set(EssentialIcon.width(entity));
+    }
+    ^///?}
+
     // PolyPlus wraps the same call on 1.21.1, so it has to see it before it is styled
     @WrapOperation(
         //? if >= 26.1 {
@@ -214,12 +235,12 @@ public abstract class Mixin_WrapNametagRender {
         //~ if < 1.21.8 'Void' -> 'Integer'
         Operation<Void> original
         //? if < 1.21.10
-        //, @Local(argsOnly = true) Entity entity
+        //, @Share("iconWidth") LocalFloatRef iconWidth
     ) {
         //? if < 1.21.10 {
         /^if (!NametagRenderer.getBackgroundYielded()) {
             boolean seeThrough = displayMode == Font.DisplayMode.SEE_THROUGH;
-            NametagStyle style = NametagRenderer.ownBackgroundStyle(color, backgroundColor, seeThrough, x, y, EssentialIcon.width(entity));
+            NametagStyle style = NametagRenderer.ownBackgroundStyle(color, backgroundColor, seeThrough, x, y, iconWidth.get());
             polynametag$drawBackground(style, matrix, bufferSource, seeThrough, packedLightCoords);
         }
         ^///?}
@@ -229,7 +250,10 @@ public abstract class Mixin_WrapNametagRender {
             text,
             x,
             NametagRenderer.translateY(y),
+            //? if >= 1.21.10 {
             NametagRenderer.textColor(color),
+            //?} else
+            //color,
             NametagRenderer.textShadow(shadow),
             matrix,
             bufferSource,

@@ -29,6 +29,7 @@ import net.minecraft.util.math.Box as AABB
 *///?}
 import org.polyfrost.polynametag.api.NametagStyle
 import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -55,7 +56,10 @@ object NametagRenderer {
     // Swapped for a reset because color codes also clear bold and italic
     private val COLOR_CODE = Regex("§[0-9a-fA-F]")
 
-    const val BACKGROUND_DEPTH = 0.01F
+    //? if >= 1.21.11 {
+    const val BACKGROUND_DEPTH = -0.01F
+    //?} else
+    //const val BACKGROUND_DEPTH = 0.01F
 
     const val LEGACY_BACKGROUND = 0x40000000
 
@@ -121,14 +125,16 @@ object NametagRenderer {
 
         val paddingX = if (ownBackground) PolyNametagConfig.paddingX else 0.0F
         val paddingY = if (ownBackground) PolyNametagConfig.paddingY else 0.0F
-        val left = x - 1.0F - paddingX - if (ownBackground) iconWidth else 0.0F
-        val top = textY - 1.0F - paddingY
+        val coversIcon = ownBackground && iconWidth > 0.0F
+        val left = x - 1.0F - paddingX - if (coversIcon) iconWidth else 0.0F
+        // Essential always draws its icon at y 0, whatever the text's own offset is
+        val top = (if (coversIcon) min(textY, 0.0F) else textY) - 1.0F - paddingY
         //? if = 1.8.9 {
         /*val right = if (ownBackground) x + width + paddingX else 1.0F - x
         val bottom = if (ownBackground) textY + 9.0F + paddingY else textY + 8.0F
         *///?} else {
         val right = x + width + paddingX
-        val bottom = textY + 9.0F + paddingY
+        val bottom = (if (coversIcon) max(textY, 0.0F) else textY) + 9.0F + paddingY
         //?}
 
         return NametagStyle(
@@ -330,9 +336,6 @@ object NametagRenderer {
     //?}
 
     //? if > 1.8.9 {
-    @JvmStatic
-    fun iconColor(original: Int): Int = if (PolyNametagConfig.isEnabled) original or 0x00FFFFFF else original
-
     private fun ownsBackground(background: Int): Boolean = useCustomBackground() && (background ushr 24) != 0
 
     @JvmStatic
