@@ -1,11 +1,7 @@
 package org.polyfrost.polynametag.mixin.client;
 
-//? if > 1.8.9 {
+//? if > 1.8.9
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-//?} else {
-/*import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-*///?}
 //? if > 1.8.9 && <= 1.21.8 {
 /*import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -35,8 +31,11 @@ import net.minecraft.world.entity.player.Player;
 import org.polyfrost.polynametag.client.PolyNametagConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
-//? if > 1.8.9
 import org.spongepowered.asm.mixin.injection.At;
+//? if = 1.8.9 {
+/*import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+*///?}
 
 @Mixin(EntityRenderer.class)
 public abstract class Mixin_RemoveNametags {
@@ -87,9 +86,9 @@ public abstract class Mixin_RemoveNametags {
         return polynametag$shouldRenderNametag(entity);
     }
     *///?} else {
-    /*@WrapMethod(method = "renderNameTag(Lnet/minecraft/world/entity/Entity;Ljava/lang/String;DDDI)V")
-    private void polynametag$inline$removeNametag(Entity entity, String name, double dx, double dy, double dz, int distance, Operation<Void> original) {
-        if (polynametag$shouldRenderNametag(entity)) original.call(entity, name, dx, dy, dz, distance);
+    /*@Inject(method = "renderNameTag(Lnet/minecraft/world/entity/Entity;Ljava/lang/String;DDDI)V", at = @At("HEAD"), cancellable = true)
+    private void polynametag$removeNametag(Entity entity, String name, double dx, double dy, double dz, int distance, CallbackInfo ci) {
+        if (!polynametag$shouldRenderNametag(entity)) ci.cancel();
     }
     *///?}
 }
