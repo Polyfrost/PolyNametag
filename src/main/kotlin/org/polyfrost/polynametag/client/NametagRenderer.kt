@@ -28,6 +28,7 @@ import net.minecraft.entity.living.ArmorStandEntity as ArmorStand
 import net.minecraft.util.math.Box as AABB
 *///?}
 import org.polyfrost.polynametag.api.NametagStyle
+import java.lang.ref.WeakReference
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -384,8 +385,26 @@ object NametagRenderer {
     @JvmStatic
     fun currentPlayer(): Entity? = Minecraft.getInstance().player
 
+    private var searchedEntity = WeakReference<Entity>(null)
+    private var searchedTick = 0
+    private var serverNametag = false
+
+    // Searches once per tick because this runs every frame, so the result can be up to one tick old
     @JvmStatic
     fun hasServerNametag(entity: Entity): Boolean {
+        //~ if = 1.8.9 'tickCount' -> 'ticks'
+        val tick = entity.tickCount
+        if (searchedEntity.get() !== entity) {
+            searchedEntity = WeakReference(entity)
+        } else if (searchedTick == tick) {
+            return serverNametag
+        }
+        searchedTick = tick
+        serverNametag = findServerNametag(entity)
+        return serverNametag
+    }
+
+    private fun findServerNametag(entity: Entity): Boolean {
         //~ if = 1.8.9 'entity.level()' -> 'entity.world'
         val level = entity.level()
         val box = AABB(
