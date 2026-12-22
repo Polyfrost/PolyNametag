@@ -2,6 +2,7 @@ package org.polyfrost.polynametag.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.polyfrost.polynametag.client.NametagPreview;
 import org.polyfrost.polynametag.client.NametagRenderer;
@@ -15,7 +16,8 @@ public abstract class Mixin_EnableSelfNametag<T extends LivingEntity> {
         if (NametagPreview.drawingPlayer) {
             return false;
         }
-        if (NametagRenderer.showsOwnNametag() && livingEntity.equals(NametagRenderer.currentPlayer())) {
+        Entity player = NametagRenderer.currentPlayer();
+        if (NametagRenderer.showsOwnNametag() && player != null && livingEntity.equals(player)) {
             return !NametagRenderer.serverHidesOwnNametag(livingEntity);
         } else {
             return original;

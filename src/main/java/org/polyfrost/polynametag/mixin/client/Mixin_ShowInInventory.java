@@ -13,6 +13,8 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 //? if >= 1.21.10
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+//? if >= 1.21.10
+import org.jspecify.annotations.Nullable;
 //? if >= 1.21.4
 import org.objectweb.asm.Opcodes;
 import org.polyfrost.polynametag.client.NametagRenderer;
@@ -30,7 +32,7 @@ public abstract class Mixin_ShowInInventory /*? if >= 1.21.4 {*/ <S extends Enti
     })
     //?} else
     //@ModifyExpressionValue(method = "submitNameTag", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/state/EntityRenderState;nameTag:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETFIELD))
-    private Component polynametag$hideNametagInInventory(Component value, S instance) {
+    private @Nullable Component polynametag$hideNametagInInventory(@Nullable Component value, S instance) {
         Entity player = NametagRenderer.currentPlayer();
         if (instance instanceof AvatarRenderState avatar &&
                 player != null && avatar.id == player.getId() &&
