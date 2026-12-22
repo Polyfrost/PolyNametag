@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.gui.Font;
 import net.minecraft.util.FormattedCharSequence;
 import org.polyfrost.polynametag.api.NametagStyle;
+import org.polyfrost.polynametag.client.EssentialIcon;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -48,7 +49,7 @@ public abstract class Mixin_WrapNametagRender {
         if (NametagRenderer.getBackgroundYielded()) {
             return text;
         }
-        NametagStyle style = NametagRenderer.ownBackgroundStyle(NametagRenderer.textColorOverBackground(color), backgroundColor, displayMode == Font.DisplayMode.SEE_THROUGH, x, y);
+        NametagStyle style = NametagRenderer.ownBackgroundStyle(NametagRenderer.textColorOverBackground(color), backgroundColor, displayMode == Font.DisplayMode.SEE_THROUGH, x, y, EssentialIcon.width());
         return style == null ? text : NametagRenderer.markNametagText(text, style);
     }
 }
@@ -103,7 +104,11 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import org.polyfrost.polynametag.client.BackgroundYieldHolder;
-//?}
+//?} else {
+/^import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.world.entity.Entity;
+import org.polyfrost.polynametag.client.EssentialIcon;
+^///?}
 //~ if < 1.21.11 'rendertype.RenderType' -> 'RenderType'
 import net.minecraft.client.renderer.rendertype.RenderType;
 //? if >= 1.21.11
@@ -114,21 +119,68 @@ import org.joml.Matrix4fc;
 import org.polyfrost.polynametag.api.NametagStyle;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 //? if >= 1.21.10 {
 @Mixin(targets = "net.minecraft.client.renderer.feature.NameTagFeatureRenderer")
-//?} else
-//@Mixin(targets = "net.minecraft.client.renderer.entity.EntityRenderer", priority = 1050)
+//?} else {
+/^// must stay above Essential (1000), so its icon gets our background, and below PolyPlus (1100), which needs the vanilla one
+@Mixin(targets = "net.minecraft.client.renderer.entity.EntityRenderer", priority = 1050)
+^///?}
 public abstract class Mixin_WrapNametagRender {
     //? if >= 1.21.10 {
     //~ if < 26.1 'renderTranslucent' -> 'render'
-    @ModifyExpressionValue(method = "renderTranslucent", at = @At(value = "INVOKE", target = "Ljava/util/Iterator;next()Ljava/lang/Object;"), require = 2)
-    private Object polynametag$styleSubmitBackground(Object submit) {
-        ((BackgroundYieldHolder) submit).polynametag$styleBackground();
+    @ModifyExpressionValue(method = "renderTranslucent", at = @At(value = "INVOKE", target = "Ljava/util/Iterator;next()Ljava/lang/Object;", ordinal = 0))
+    private Object polynametag$styleSeeThroughBackground(Object submit, @Local(argsOnly = true) MultiBufferSource.BufferSource bufferSource) {
+        polynametag$styleBackground((SubmitNodeStorage.NameTagSubmit) submit, bufferSource, true);
         return submit;
     }
+
+    //~ if < 26.1 'renderTranslucent' -> 'render'
+    @ModifyExpressionValue(method = "renderTranslucent", at = @At(value = "INVOKE", target = "Ljava/util/Iterator;next()Ljava/lang/Object;", ordinal = 1))
+    private Object polynametag$styleNormalBackground(Object submit, @Local(argsOnly = true) MultiBufferSource.BufferSource bufferSource) {
+        polynametag$styleBackground((SubmitNodeStorage.NameTagSubmit) submit, bufferSource, false);
+        return submit;
+    }
+
+    @Unique
+    private static void polynametag$styleBackground(SubmitNodeStorage.NameTagSubmit submit, MultiBufferSource bufferSource, boolean seeThrough) {
+        BackgroundYieldHolder holder = (BackgroundYieldHolder) (Object) submit;
+        holder.polynametag$styleBackground();
+        if (!holder.polynametag$backgroundYielded()) {
+            NametagStyle style = NametagRenderer.ownBackgroundStyle(submit.color(), holder.polynametag$vanillaBackground(), seeThrough, submit.x(), submit.y(), holder.polynametag$iconWidth());
+            polynametag$drawBackground(style, submit.pose(), bufferSource, seeThrough, submit.lightCoords());
+        }
+    }
     //?}
+
+    @Unique
+    private static void polynametag$drawBackground(
+        NametagStyle style,
+        //~ if < 26.1 'Matrix4fc' -> 'Matrix4f'
+        Matrix4fc matrix,
+        MultiBufferSource bufferSource,
+        boolean seeThrough,
+        int packedLightCoords
+    ) {
+        if (style == null) {
+            return;
+        }
+        RenderType type;
+        //~ if < 1.21.11 'RenderTypes' -> 'RenderType'
+        type = seeThrough ? RenderTypes.textBackgroundSeeThrough() : RenderTypes.textBackground();
+        VertexConsumer consumer = bufferSource.getBuffer(type);
+
+        int argb = style.getBackgroundColor();
+        float[] vertices = NametagRenderer.backgroundQuadBuffer();
+        int count = NametagRenderer.backgroundQuads(style);
+        for (int i = 0; i < count; i += 2) {
+            consumer.addVertex(matrix, vertices[i], vertices[i + 1], NametagRenderer.BACKGROUND_DEPTH)
+                .setColor(argb)
+                .setLight(packedLightCoords);
+        }
+    }
 
     // PolyPlus wraps the same call on 1.21.1, so it has to see it before it is styled
     @WrapOperation(
@@ -161,44 +213,27 @@ public abstract class Mixin_WrapNametagRender {
         int packedLightCoords,
         //~ if < 1.21.8 'Void' -> 'Integer'
         Operation<Void> original
-        //? if >= 1.21.10 {
-        , @Local SubmitNodeStorage.NameTagSubmit submit
-        //?}
+        //? if < 1.21.10
+        //, @Local(argsOnly = true) Entity entity
     ) {
-        boolean seeThrough = displayMode == Font.DisplayMode.SEE_THROUGH;
-        //? if >= 1.21.10 {
-        BackgroundYieldHolder holder = (BackgroundYieldHolder) (Object) submit;
-        boolean yielded = holder.polynametag$backgroundYielded();
-        int vanillaBackground = holder.polynametag$vanillaBackground();
-        //?} else {
-        /^boolean yielded = NametagRenderer.getBackgroundYielded();
-        int vanillaBackground = backgroundColor;
-        ^///?}
-        NametagStyle style = NametagRenderer.resolve(color, shadow, vanillaBackground, seeThrough, x, y, -2.0F * x);
-        if (style.getOwnBackground() && !yielded) {
-            RenderType type;
-            //~ if < 1.21.11 'RenderTypes' -> 'RenderType'
-            type = seeThrough ? RenderTypes.textBackgroundSeeThrough() : RenderTypes.textBackground();
-            VertexConsumer consumer = bufferSource.getBuffer(type);
-
-            int argb = style.getBackgroundColor();
-            float[] vertices = NametagRenderer.backgroundQuadBuffer();
-            int count = NametagRenderer.backgroundQuads(style);
-            for (int i = 0; i < count; i += 2) {
-                consumer.addVertex(matrix, vertices[i], vertices[i + 1], NametagRenderer.BACKGROUND_DEPTH)
-                    .setColor(argb)
-                    .setLight(packedLightCoords);
-            }
+        //? if < 1.21.10 {
+        /^if (!NametagRenderer.getBackgroundYielded()) {
+            boolean seeThrough = displayMode == Font.DisplayMode.SEE_THROUGH;
+            NametagStyle style = NametagRenderer.ownBackgroundStyle(color, backgroundColor, seeThrough, x, y, EssentialIcon.width(entity));
+            polynametag$drawBackground(style, matrix, bufferSource, seeThrough, packedLightCoords);
         }
-
+        ^///?}
         //~ if < 1.21.8 'original.call(' -> 'return original.call('
         original.call(
             font,
             text,
             x,
-            style.getTextY(),
-            style.getTextColor(),
-            style.getTextShadow(),
+            NametagRenderer.translateY(y),
+            //? if >= 1.21.10 {
+            NametagRenderer.textColor(color),
+            //?} else
+            //color,
+            NametagRenderer.textShadow(shadow),
             matrix,
             bufferSource,
             displayMode,

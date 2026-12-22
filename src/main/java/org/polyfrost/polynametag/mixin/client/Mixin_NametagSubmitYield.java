@@ -2,6 +2,7 @@ package org.polyfrost.polynametag.mixin.client;
 
 //? if >= 1.21.10 && < 26.3 {
 /*import org.polyfrost.polynametag.client.BackgroundYieldHolder;
+import org.polyfrost.polynametag.client.EssentialIcon;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,10 +29,14 @@ public abstract class Mixin_NametagSubmitYield implements BackgroundYieldHolder 
     @Unique
     private int polynametag$vanillaBackground;
 
+    @Unique
+    private float polynametag$iconWidth;
+
     @Inject(method = "<init>", at = @At("RETURN"))
     private void polynametag$captureYield(CallbackInfo ci) {
         polynametag$backgroundYielded = NametagRenderer.getBackgroundYielded();
         polynametag$vanillaBackground = backgroundColor;
+        polynametag$iconWidth = EssentialIcon.width();
     }
 
     @Override
@@ -42,6 +47,11 @@ public abstract class Mixin_NametagSubmitYield implements BackgroundYieldHolder 
     @Override
     public int polynametag$vanillaBackground() {
         return polynametag$vanillaBackground;
+    }
+
+    @Override
+    public float polynametag$iconWidth() {
+        return polynametag$iconWidth;
     }
 
     @Override

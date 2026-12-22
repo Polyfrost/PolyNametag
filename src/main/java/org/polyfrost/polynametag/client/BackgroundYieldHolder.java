@@ -5,5 +5,7 @@ public interface BackgroundYieldHolder {
 
     int polynametag$vanillaBackground();
 
+    float polynametag$iconWidth();
+
     void polynametag$styleBackground();
 }

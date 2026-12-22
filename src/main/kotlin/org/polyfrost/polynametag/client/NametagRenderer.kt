@@ -94,6 +94,7 @@ object NametagRenderer {
     }
 
     @JvmStatic
+    @JvmOverloads
     fun resolve(
         color: Int,
         shadow: Boolean,
@@ -102,6 +103,7 @@ object NametagRenderer {
         x: Float,
         y: Float,
         width: Float,
+        iconWidth: Float = 0.0F,
     ): NametagStyle {
         val textY = translateY(y)
         val background = backgroundColor(vanillaBackground)
@@ -119,7 +121,7 @@ object NametagRenderer {
 
         val paddingX = if (ownBackground) PolyNametagConfig.paddingX else 0.0F
         val paddingY = if (ownBackground) PolyNametagConfig.paddingY else 0.0F
-        val left = x - 1.0F - paddingX
+        val left = x - 1.0F - paddingX - if (ownBackground) iconWidth else 0.0F
         val top = textY - 1.0F - paddingY
         //? if = 1.8.9 {
         /*val right = if (ownBackground) x + width + paddingX else 1.0F - x
@@ -337,11 +339,11 @@ object NametagRenderer {
     }
 
     @JvmStatic
-    fun ownBackgroundStyle(color: Int, vanillaBackground: Int, seeThrough: Boolean, x: Float, y: Float): NametagStyle? {
+    fun ownBackgroundStyle(color: Int, vanillaBackground: Int, seeThrough: Boolean, x: Float, y: Float, iconWidth: Float): NametagStyle? {
         if (!ownsBackground(backgroundColor(vanillaBackground))) {
             return null
         }
-        return resolve(color, false, vanillaBackground, seeThrough, x, y, -2.0F * x)
+        return resolve(color, false, vanillaBackground, seeThrough, x, y, -2.0F * x, iconWidth)
     }
     //?}
 
