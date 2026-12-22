@@ -127,7 +127,6 @@ object NametagRenderer {
         val paddingY = if (ownBackground) PolyNametagConfig.paddingY else 0.0F
         val coversIcon = ownBackground && iconWidth > 0.0F
         val left = x - 1.0F - paddingX - if (coversIcon) iconWidth else 0.0F
-        // Essential always draws its icon at y 0, whatever the text's own offset is
         val top = (if (coversIcon) min(textY, 0.0F) else textY) - 1.0F - paddingY
         //? if = 1.8.9 {
         /*val right = if (ownBackground) x + width + paddingX else 1.0F - x

@@ -184,8 +184,7 @@ public abstract class Mixin_WrapNametagRender {
     }
 
     //? if < 1.21.10 {
-    /^// PolyPlus replays the score line's draw while Essential is drawing the name, so the icon is looked up here
-    @Inject(method = "renderNameTag", at = @At("HEAD"))
+    /^@Inject(method = "renderNameTag", at = @At("HEAD"))
     private void polynametag$captureIcon(
         Entity entity,
         Component name,
