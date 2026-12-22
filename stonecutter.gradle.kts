@@ -9,5 +9,4 @@ polyfrost {
     replacements {
         classTweakerNamed()
     }
-    format { ratchetFrom = "origin/main" }
 }
