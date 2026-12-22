@@ -53,7 +53,9 @@ public abstract class Mixin_WrapNametagRender {
     }
 }
 //?} elif = 26.2 {
-/*import org.polyfrost.polynametag.client.NametagRenderer;
+/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import org.polyfrost.polynametag.client.BackgroundYieldHolder;
+import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -63,6 +65,12 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public abstract class Mixin_WrapNametagRender {
     @Unique
     private static final String POLYNAMETAG$PREPARE_TEXT = "Lnet/minecraft/client/gui/Font;prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;";
+
+    @ModifyExpressionValue(method = "buildGroup", at = @At(value = "INVOKE", target = "Ljava/util/Iterator;next()Ljava/lang/Object;"))
+    private Object polynametag$styleSubmitBackground(Object submit) {
+        ((BackgroundYieldHolder) submit).polynametag$styleBackground();
+        return submit;
+    }
 
     @ModifyArg(method = "prepareText", at = @At(value = "INVOKE", target = POLYNAMETAG$PREPARE_TEXT), index = 2)
     private static float polynametag$textY(float y) {
