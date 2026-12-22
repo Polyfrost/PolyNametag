@@ -116,8 +116,10 @@ import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-//~ if < 1.21.10 'feature.NameTagFeatureRenderer' -> 'entity.EntityRenderer'
+//? if >= 1.21.10 {
 @Mixin(targets = "net.minecraft.client.renderer.feature.NameTagFeatureRenderer")
+//?} else
+//@Mixin(targets = "net.minecraft.client.renderer.entity.EntityRenderer", priority = 1050)
 public abstract class Mixin_WrapNametagRender {
     //? if >= 1.21.10 {
     //~ if < 26.1 'renderTranslucent' -> 'render'
