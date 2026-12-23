@@ -1,3 +1,6 @@
+## Unreleased
+- Fixed your own name tag missing on servers that hide it without drawing their own
+
 ## 1.5.1
 - Fixed dim name tags with ImmediatelyFast
 - Fixed your own name tag showing when the server hides it

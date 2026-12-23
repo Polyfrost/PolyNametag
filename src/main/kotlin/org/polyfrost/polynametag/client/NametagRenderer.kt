@@ -22,15 +22,18 @@ import net.minecraft.world.entity.LivingEntity
 //? if > 1.8.9 {
 import net.minecraft.world.entity.Display
 import net.minecraft.world.entity.decoration.ArmorStand
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.scores.Team
 //?} else {
 /*import net.minecraft.client.gui.screen.inventory.menu.PlayerInventoryScreen
 import net.minecraft.entity.living.ArmorStandEntity as ArmorStand
+import net.minecraft.entity.living.player.PlayerEntity as Player
 import net.minecraft.util.math.Box as AABB
 import net.minecraft.scoreboard.team.AbstractTeam as Team
 *///?}
 import org.polyfrost.polynametag.api.NametagStyle
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -45,6 +48,13 @@ object NametagRenderer {
 
     private const val HEAD_SEARCH_RADIUS = 0.75
     private const val HEAD_SEARCH_TOP = 1.25
+
+    // Zero-size entities exactly on the edge of a search box are not found
+    private const val FEET_SEARCH_MARGIN = 0.1
+
+    private const val THIRD_PERSON_DISTANCE_SQUARED = 16.0
+
+    private const val MIN_VISIBLE_SCALE = 0.01F
 
     private const val SEE_THROUGH_TEXT_ALPHA = 0x80
 
@@ -389,51 +399,95 @@ object NametagRenderer {
 
     /**
      * Vanilla skips the team check for the local player, and Mixin_EnableSelfNametag overrides its passenger check.
-     * Servers that draw custom nametags hide the vanilla one through those same signals, so the own nametag has to honour them.
+     * Servers that draw custom nametags hide the vanilla one through those same signals, but some send them without drawing
+     * a nametag the player can see. The signals only decide whether a replacement has to contain the player's name.
      */
     @JvmStatic
     fun serverHidesOwnNametag(player: LivingEntity): Boolean {
         //~ if = 1.8.9 'player.team' -> 'player.scoreboardTeam'
         val team = player.team
-        if (team == null) {
+        val vanillaHidden = if (team == null) {
             //~ if = 1.8.9 'player.isVehicle' -> 'player.rider != null'
-            if (player.isVehicle) return true
+            player.isVehicle
         } else {
             val visibility = team.nameTagVisibility
-            if (visibility == Team.Visibility.NEVER || visibility == Team.Visibility.HIDE_FOR_OWN_TEAM) return true
+            visibility == Team.Visibility.NEVER || visibility == Team.Visibility.HIDE_FOR_OWN_TEAM
         }
-        return hasServerNametag(player)
+        return hasServerNametag(player, vanillaHidden)
     }
 
+    /**
+     * With [anyText], every visible text on or above the entity counts, since servers may show a nickname or styled letters.
+     */
     @JvmStatic
-    fun hasServerNametag(entity: Entity): Boolean {
+    fun hasServerNametag(entity: Entity, anyText: Boolean): Boolean {
+        //~ if = 1.8.9 'entity.scoreboardName' -> 'entity.name'
+        val name = entity.scoreboardName
+        //? if > 1.8.9 {
+        if (entity.isVehicle && entity.indirectPassengers.any { showsNametag(it, name, anyText) }) return true
+        //?} else
+        //if (generateSequence(entity.rider) { it.rider }.any { showsNametag(it, name, anyText) }) return true
+
         //~ if = 1.8.9 'entity.level()' -> 'entity.world'
         val level = entity.level()
+        // Reaches down to the feet because a text display can be placed there and draw its text higher up
         val box = AABB(
             entity.x - HEAD_SEARCH_RADIUS,
-            //~ if = 1.8.9 'bbHeight' -> 'height'
-            entity.y + entity.bbHeight * 0.5,
+            entity.y - FEET_SEARCH_MARGIN,
             entity.z - HEAD_SEARCH_RADIUS,
             entity.x + HEAD_SEARCH_RADIUS,
             //~ if = 1.8.9 'bbHeight' -> 'height'
             entity.y + entity.bbHeight + HEAD_SEARCH_TOP,
             entity.z + HEAD_SEARCH_RADIUS
         )
-        //~ if = 1.8.9 'entity.scoreboardName' -> 'entity.name'
-        val name = entity.scoreboardName
         return level.getEntities(entity, box) {
-            //~ if = 1.8.9 'stripFormatting(nametagText(it))' -> 'strip(nametagText(it!!))'
-            it !== entity && ChatFormatting.stripFormatting(nametagText(it))?.contains(name) == true
+            //~ if = 1.8.9 '(it, ' -> '(it!!, '
+            isNearHead(it, entity) && showsNametag(it, name, anyText)
         }.isNotEmpty()
+    }
+
+    private fun isNearHead(candidate: Entity, entity: Entity): Boolean {
+        // Text riding a player is that player's nametag
+        if (candidate.vehicle is Player) return false
+        if (abs(candidate.x - entity.x) > HEAD_SEARCH_RADIUS || abs(candidate.z - entity.z) > HEAD_SEARCH_RADIUS) return false
+        val textY = when (candidate) {
+            //? if > 1.8.9 {
+            //~ if < 26.1 '.translation()' -> '.getTranslation()'
+            is Display.TextDisplay -> candidate.y + (candidate.renderState()?.transformation()?.get(1.0F)?.translation()?.y() ?: 0.0F)
+            //?}
+            //~ if = 1.8.9 'bbHeight' -> 'height'
+            is ArmorStand -> candidate.y + candidate.bbHeight
+            else -> return false
+        }
+        //~ if = 1.8.9 'bbHeight' -> 'height'
+        return textY >= entity.y + entity.bbHeight * 0.5 && textY <= entity.y + entity.bbHeight + HEAD_SEARCH_TOP
+    }
+
+    private fun showsNametag(candidate: Entity, name: String, anyText: Boolean): Boolean {
+        //~ if = 1.8.9 'stripFormatting(' -> 'strip('
+        val text = ChatFormatting.stripFormatting(nametagText(candidate)) ?: return false
+        return if (anyText) text.isNotBlank() else name in text
     }
 
     private fun nametagText(entity: Entity): String? = when (entity) {
         //? if > 1.8.9
-        is Display.TextDisplay -> entity.textRenderState()?.text()?.string
+        is Display.TextDisplay -> if (isTextVisible(entity)) entity.textRenderState()?.text()?.string else null
         //~ if = 1.8.9 'entity.customName?.string' -> 'entity.customName'
         is ArmorStand -> if (entity.isCustomNameVisible) entity.customName?.string else null
         else -> null
     }
+
+    //? if > 1.8.9 {
+    private fun isTextVisible(display: Display.TextDisplay): Boolean {
+        val textState = display.textRenderState() ?: return false
+        val alpha = textState.textOpacity().get(1.0F) and 0xFF
+        if (alpha in OPAQUE_TEXT_ALPHA_BELOW until VISIBLE_TEXT_ALPHA) return false
+        //~ if < 26.1 '.scale()' -> '.getScale()'
+        val scale = display.renderState()?.transformation()?.get(1.0F)?.scale() ?: return false
+        return abs(scale.x()) >= MIN_VISIBLE_SCALE && abs(scale.y()) >= MIN_VISIBLE_SCALE &&
+            display.shouldRenderAtSqrDistance(THIRD_PERSON_DISTANCE_SQUARED)
+    }
+    //?}
 
     @JvmStatic
     fun isInventoryScreenOpen(): Boolean {
