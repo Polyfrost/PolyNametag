@@ -1,3 +1,6 @@
+## Unreleased
+- Your own name tag now shows your nickname when a server has you nicked
+
 ## 1.5.1
 - Fixed dim name tags with ImmediatelyFast
 - Fixed your own name tag showing when the server hides it
