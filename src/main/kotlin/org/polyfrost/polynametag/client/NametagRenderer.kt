@@ -528,6 +528,10 @@ object NametagRenderer {
     @JvmStatic
     fun currentPlayer(): Entity? = Minecraft.getInstance().player
 
+    // compares identity because entities are equal by ID, which another mod's fake player can share
+    @JvmStatic
+    fun isCurrentPlayer(entity: Entity): Boolean = entity === Minecraft.getInstance().player
+
     /**
      * The local player keeps the account name while a server has them nicked. Only their player list entry has the
      * nickname. Names that aren't valid usernames are skipped, since servers use those to sort the player list.

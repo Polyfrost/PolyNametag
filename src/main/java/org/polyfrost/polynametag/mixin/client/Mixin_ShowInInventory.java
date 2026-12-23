@@ -46,7 +46,7 @@ public abstract class Mixin_ShowInInventory /*? if >= 1.21.4 {*/ <S extends Enti
     //?} elif > 1.8.9 {
     /*@ModifyExpressionValue(method = "renderNameTag", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;distanceToSqr(Lnet/minecraft/world/entity/Entity;)D"))
     private double polynametag$hideNametagInInventory(double value, Entity entity) {
-        if (entity.equals(NametagRenderer.currentPlayer()) &&
+        if (NametagRenderer.isCurrentPlayer(entity) &&
                 PolyNametagConfig.isEnabled() &&
                 !PolyNametagConfig.isShowInInventory() &&
                 NametagRenderer.isInventoryScreenOpen()) {
@@ -57,7 +57,7 @@ public abstract class Mixin_ShowInInventory /*? if >= 1.21.4 {*/ <S extends Enti
     *///?} else {
     /*@ModifyExpressionValue(method = "renderNameTag(Lnet/minecraft/world/entity/Entity;Ljava/lang/String;DDDI)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;squaredDistanceTo(Lnet/minecraft/world/entity/Entity;)D"))
     private double polynametag$hideNametagInInventory(double value, Entity instance) {
-        if (instance.equals(NametagRenderer.currentPlayer()) &&
+        if (NametagRenderer.isCurrentPlayer(instance) &&
                 PolyNametagConfig.isEnabled() &&
                 !PolyNametagConfig.isShowInInventory() &&
                 NametagRenderer.isInventoryScreenOpen()) {
