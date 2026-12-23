@@ -416,7 +416,7 @@ object NametagRenderer {
 
     @JvmStatic
     fun ownDisplayName(original: Component, entity: Entity): Component {
-        if (!showsOwnNametag() || entity !== currentPlayer()) return original
+        if (!PolyNametagConfig.isEnabled || entity !== currentPlayer()) return original
         val nickname = ownNickname() ?: return original
         val team = ownTeam(entity as LivingEntity)
         //? if > 1.8.9 {
@@ -462,7 +462,7 @@ object NametagRenderer {
         return level.getEntities(entity, box) {
             //~ if = 1.8.9 'stripFormatting(nametagText(it))' -> 'strip(nametagText(it!!))'
             val text = if (it !== entity) ChatFormatting.stripFormatting(nametagText(it)) else null
-            text != null && (name in text || nickname != null && nickname in text)
+            text != null && (name in text || USERNAME.findAll(text).any { word -> word.value == nickname })
         }.isNotEmpty()
     }
 
