@@ -462,7 +462,7 @@ object NametagRenderer {
         return level.getEntities(entity, box) {
             //~ if = 1.8.9 'stripFormatting(nametagText(it))' -> 'strip(nametagText(it!!))'
             val text = if (it !== entity) ChatFormatting.stripFormatting(nametagText(it)) else null
-            text != null && (name in text || USERNAME.findAll(text).any { word -> word.value == nickname })
+            text != null && (name in text || nickname != null && USERNAME.findAll(text).any { word -> word.value == nickname })
         }.isNotEmpty()
     }
 
