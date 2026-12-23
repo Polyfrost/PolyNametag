@@ -1,3 +1,8 @@
+## 1.5.1
+- Fixed dim name tags with ImmediatelyFast
+- Fixed your own name tag showing when the server hides it
+- Improved name tag performance with Argentum on 1.8.9
+
 ## 1.5.0
 - The config page now shows a live preview
 - Added support for Minecraft 26.4.1
