@@ -24,6 +24,7 @@ import net.minecraft.world.entity.Display
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.phys.AABB
+import net.minecraft.world.scores.PlayerTeam
 import net.minecraft.world.scores.Team
 //?} else {
 /*import net.minecraft.client.gui.screen.inventory.menu.PlayerInventoryScreen
@@ -31,6 +32,9 @@ import net.minecraft.entity.living.ArmorStandEntity as ArmorStand
 import net.minecraft.entity.living.player.PlayerEntity as Player
 import net.minecraft.util.math.Box as AABB
 import net.minecraft.scoreboard.team.AbstractTeam as Team
+import net.minecraft.scoreboard.team.Team as PlayerTeam
+import net.minecraft.text.LiteralText
+import net.minecraft.text.Text as Component
 *///?}
 import org.polyfrost.polynametag.api.NametagStyle
 import kotlin.math.abs
@@ -59,6 +63,8 @@ object NametagRenderer {
     private const val SEE_THROUGH_TEXT_ALPHA = 0x80
 
     private const val VISIBLE_TEXT_ALPHA = 26
+
+    private val USERNAME = Regex("[A-Za-z0-9_]{1,16}")
 
     //? if >= 1.21.8 {
     private const val OPAQUE_TEXT_ALPHA_BELOW = 0
@@ -398,14 +404,45 @@ object NametagRenderer {
     fun currentPlayer(): Entity? = Minecraft.getInstance().player
 
     /**
+     * The local player keeps the account name while a server has them nicked. Only their player list entry has the
+     * nickname. Names that aren't valid usernames are skipped, since servers use those to sort the player list.
+     */
+    private fun ownNickname(): String? {
+        val minecraft = Minecraft.getInstance()
+        val player = minecraft.player ?: return null
+        //? if > 1.8.9 {
+        val listed = minecraft.connection?.getPlayerInfo(player.uuid)?.profile?.name
+        //?} else
+        //val listed = minecraft.networkHandler?.getOnlinePlayer(player.uuid)?.profile?.name
+        //~ if = 1.8.9 'player.scoreboardName' -> 'player.name'
+        return listed?.takeIf { it != player.scoreboardName && USERNAME.matches(it) }
+    }
+
+    private fun ownTeam(player: LivingEntity) =
+        //? if > 1.8.9 {
+        ownNickname()?.let { player.level().scoreboard.getPlayersTeam(it) } ?: player.team
+        //?} else
+        //ownNickname()?.let { player.world.scoreboard.getTeamOfMember(it) } ?: player.scoreboardTeam
+
+    @JvmStatic
+    fun ownDisplayName(original: Component, entity: Entity): Component {
+        if (!PolyNametagConfig.isEnabled || entity !== currentPlayer()) return original
+        val nickname = ownNickname() ?: return original
+        val team = ownTeam(entity as LivingEntity)
+        //? if > 1.8.9 {
+        return PlayerTeam.formatNameForTeam(team, Component.literal(nickname))
+        //?} else
+        //return LiteralText(PlayerTeam.getMemberDisplayName(team, nickname))
+    }
+
+    /**
      * Vanilla skips the team check for the local player, and Mixin_EnableSelfNametag overrides its passenger check.
      * Servers that draw custom nametags hide the vanilla one through those same signals, but some send them without drawing
      * a nametag the player can see. The signals only decide whether a replacement has to contain the player's name.
      */
     @JvmStatic
     fun serverHidesOwnNametag(player: LivingEntity): Boolean {
-        //~ if = 1.8.9 'player.team' -> 'player.scoreboardTeam'
-        val team = player.team
+        val team = ownTeam(player)
         val vanillaHidden = if (team == null) {
             //~ if = 1.8.9 'player.isVehicle' -> 'player.rider != null'
             player.isVehicle
@@ -423,10 +460,11 @@ object NametagRenderer {
     fun hasServerNametag(entity: Entity, anyText: Boolean): Boolean {
         //~ if = 1.8.9 'entity.scoreboardName' -> 'entity.name'
         val name = entity.scoreboardName
+        val nickname = if (entity === currentPlayer()) ownNickname() else null
         //? if > 1.8.9 {
-        if (entity.isVehicle && entity.indirectPassengers.any { showsNametag(it, name, anyText) }) return true
+        if (entity.isVehicle && entity.indirectPassengers.any { showsNametag(it, name, nickname, anyText) }) return true
         //?} else
-        //if (generateSequence(entity.rider) { it.rider }.any { showsNametag(it, name, anyText) }) return true
+        //if (generateSequence(entity.rider) { it.rider }.any { showsNametag(it, name, nickname, anyText) }) return true
 
         //~ if = 1.8.9 'entity.level()' -> 'entity.world'
         val level = entity.level()
@@ -442,7 +480,7 @@ object NametagRenderer {
         )
         return level.getEntities(entity, box) {
             //~ if = 1.8.9 '(it, ' -> '(it!!, '
-            isNearHead(it, entity) && showsNametag(it, name, anyText)
+            isNearHead(it, entity) && showsNametag(it, name, nickname, anyText)
         }.isNotEmpty()
     }
 
@@ -463,10 +501,11 @@ object NametagRenderer {
         return textY >= entity.y + entity.bbHeight * 0.5 && textY <= entity.y + entity.bbHeight + HEAD_SEARCH_TOP
     }
 
-    private fun showsNametag(candidate: Entity, name: String, anyText: Boolean): Boolean {
+    private fun showsNametag(candidate: Entity, name: String, nickname: String?, anyText: Boolean): Boolean {
         //~ if = 1.8.9 'stripFormatting(' -> 'strip('
         val text = ChatFormatting.stripFormatting(nametagText(candidate)) ?: return false
-        return if (anyText) text.isNotBlank() else name in text
+        if (anyText) return text.isNotBlank()
+        return name in text || nickname != null && USERNAME.findAll(text).any { it.value == nickname }
     }
 
     private fun nametagText(entity: Entity): String? = when (entity) {
