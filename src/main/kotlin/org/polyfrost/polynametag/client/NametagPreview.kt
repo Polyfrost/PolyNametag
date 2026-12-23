@@ -49,7 +49,9 @@ object NametagPreview : ConfigPreview {
         if (PolyNametagConfig.isEnabled && PolyNametagConfig.isRemoveNametags) return
 
         val minecraft = Minecraft.getInstance()
-        val text = NametagRenderer.overrideTextColor(minecraft.player?.let { NametagRenderer.ownDisplayName(it.displayName, it) } ?: Component.literal(minecraft.user.name))
+        val player = minecraft.player
+        val name = player?.displayName?.let { NametagRenderer.ownDisplayName(it, player) }
+        val text = NametagRenderer.overrideTextColor(name ?: Component.literal(minecraft.user.name))
         val textWidth = minecraft.font.width(text).toFloat()
         val style = style(textWidth)
         val scale = scale(style, width, height)
