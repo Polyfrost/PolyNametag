@@ -4,6 +4,7 @@ mod.version = "1.5.3"
 
 publish.modrinth = "HK3p7LMj"
 publish.curseforge = "1147717"
+publish.github = "Polyfrost/PolyNametag"
 
 ["1.8.9"]
 deps.argentum = "1.1.1"
