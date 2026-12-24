@@ -9,7 +9,8 @@ package org.polyfrost.polynametag.api
 public class NametagStyle internal constructor(
     /**
      * The color to draw the text with. Hidden text stays hidden, and faint text stays faint. With the background turned
-     * off, faint text gets an alpha of up to 128 so that it's still readable.
+     * off, faint text gets an alpha of up to 128 so that it's still readable. On 1.8.9 and 1.21.1, a requested alpha
+     * below 4 means opaque, like in vanilla.
      */
     public val textColor: Int,
     /**

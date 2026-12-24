@@ -34,8 +34,9 @@ public object PolyNametagApi {
      * @param backgroundColor the ARGB color vanilla would draw the background with, 0 for no background
      * @param seeThrough whether this is the pass that is visible through blocks. Only matters on 26.3 and newer, where
      * that pass keeps [textShadow].
-     * @param x the left edge of the text in text pixels. Vanilla centers the text, so it's minus half of [width].
-     * @param y the top edge of the text in text pixels, 0 in vanilla
+     * @param x the left edge of the text in text pixels. Vanilla centers the text, so it's minus half of [width],
+     * which 1.8.9 rounds to a whole number.
+     * @param y the top edge of the text in text pixels, 0 for nearly every name tag in vanilla
      * @param width the width of the text in text pixels
      */
     @JvmStatic
@@ -71,7 +72,7 @@ public object PolyNametagApi {
      * 0.02666667 on 1.8.9.
      *
      * 0 if there is no ping line above the name: the setting is off, the ping is shown after the name, or [entity] isn't
-     * in the player list.
+     * in the player list. This doesn't check whether the name tag itself is visible.
      */
     @JvmStatic
     public fun aboveNameHeight(entity: Entity): Float = implementation.aboveNameHeight(entity)
@@ -84,6 +85,9 @@ public object PolyNametagApi {
      * right after yours. What is drawn without your background depends on the version:
      * - On 1.8.9, vanilla's unstyled background.
      * - On newer versions, nothing if [NametagStyle.ownBackground] is true, or else the plain background as usual.
+     *
+     * On 1.8.9, what counts is the moment a name tag is really drawn. While [drawsOverTranslucent] is true, that is after
+     * all entities have been rendered.
      */
     @JvmStatic
     public fun yieldBackground(yielded: Boolean) {
