@@ -5,6 +5,7 @@ plugins {
 
 polyfrost {
     oneconfig()
+    api()
     publishing {
         maven = true
         mavenArtifactId = "{id}-{mc}"
