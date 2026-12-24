@@ -38,6 +38,7 @@ class PolyNametagMixinPlugin : IMixinConfigPlugin {
         add("client.Mixin_FixSneakingNametag")
         add("client.Mixin_RespectCustomNameVisible")
         add("client.TextRendererInvoker")
+        add("client.EntityRendererInvoker")
         add("client.Mixin_DeferNametags")
         add("client.Mixin_DeferLivingNametag")
         add("client.Mixin_DeferNametagRender")

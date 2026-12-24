@@ -27,6 +27,19 @@ object EssentialIcon {
     fun width(entity: Entity): Float = width { entity.takeIf { drawingPlayerName?.invoke(null) == true } }
     *///?}
 
+    @Suppress("UNCHECKED_CAST")
+    private val drawingName = runCatching {
+        Class.forName("gg.essential.handlers.OnlineIndicator").getField("currentlyDrawingPlayerEntityName").get(null) as ThreadLocal<Boolean>
+    }.getOrNull()
+
+    /** Essential puts its icon on every line drawn before it sees the vanilla name call return, including the ping line. */
+    @JvmStatic
+    fun endName() {
+        drawingName?.set(false)
+        //? if >= 1.21.10
+        state?.set(null, null)
+    }
+
     private fun offsetMethod(type: Class<*>) = runCatching {
         Class.forName("gg.essential.cosmetics.IconCosmeticRenderer").getMethod("getNameplateXOffset", type)
     }.getOrNull()
