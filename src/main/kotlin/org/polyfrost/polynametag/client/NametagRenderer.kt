@@ -325,7 +325,25 @@ object NametagRenderer {
     }
     *///?}
 
-    //? if = 1.8.9 {
+    //? if > 1.8.9 {
+    @JvmStatic
+    fun withPing(player: Entity, name: Component?): Component? {
+        if (pingAbove()) return name
+        val ping = ping(player) ?: return name
+        return name?.let { Component.empty().append(it).append(Component.literal(" $ping ms").withStyle(pingColor(ping))) }
+    }
+
+    @JvmStatic
+    fun pingLine(player: Entity?): Component? {
+        if (player == null || !pingAbove()) return null
+        val ping = ping(player) ?: return null
+        return Component.literal("$ping ms").withStyle(pingColor(ping))
+    }
+
+    @JvmStatic
+    fun pingLine(entityId: Int): Component? =
+        if (PolyNametagConfig.isShowPing && pingAbove()) pingLine(Minecraft.getInstance().level?.getEntity(entityId)) else null
+    //?} else {
     /*@JvmStatic
     fun withPing(player: Entity, name: String): String {
         if (pingAbove()) return name
@@ -339,10 +357,11 @@ object NametagRenderer {
         val ping = ping(player) ?: return null
         return "${pingColor(ping)}$ping ms"
     }
+    *///?}
 
     @JvmStatic
     fun pingLineOffset(lineScale: Float): Float {
-        val paddingY = if (PolyNametagConfig.isEnabled && (backgroundColor(LEGACY_BACKGROUND) ushr 24) != 0) PolyNametagConfig.paddingY else 0.0F
+        val paddingY = if (PolyNametagConfig.isEnabled && (backgroundColor(vanillaBackground()) ushr 24) != 0) PolyNametagConfig.paddingY else 0.0F
         val scale = if (PolyNametagConfig.isEnabled) PolyNametagConfig.scale else 1.0F
         return (9.0F * 1.15F + 2.0F * paddingY) * lineScale * scale
     }
@@ -356,7 +375,8 @@ object NametagRenderer {
         if (!PolyNametagConfig.isEnabled || !PolyNametagConfig.isShowPing || PolyNametagConfig.isRemoveNametags) {
             return null
         }
-        return Minecraft.getInstance().networkHandler?.getOnlinePlayer(player.uuid)?.ping?.takeIf { it >= 0 }
+        //~ if = 1.8.9 'connection?.getPlayerInfo(player.uuid)?.latency' -> 'networkHandler?.getOnlinePlayer(player.uuid)?.ping'
+        return Minecraft.getInstance().connection?.getPlayerInfo(player.uuid)?.latency?.takeIf { it >= 0 }
     }
 
     private fun pingColor(ping: Int): ChatFormatting = if (PolyNametagConfig.pingColor > 0) {
@@ -368,7 +388,6 @@ object NametagRenderer {
         ping < 250 -> ChatFormatting.GOLD
         else -> ChatFormatting.RED
     }
-    *///?}
 
     //? if >= 26.3 {
     // 26.3 renders nametags through TextFeatureRenderer, which is shared with signs, text displays and map
@@ -404,6 +423,12 @@ object NametagRenderer {
         return resolve(color, false, vanillaBackground, seeThrough, x, y, -2.0F * x, iconWidth)
     }
     //?}
+
+    fun vanillaBackground(): Int =
+        //? if > 1.8.9 {
+        Minecraft.getInstance().options.getBackgroundColor(0.25F)
+        //?} else
+        //LEGACY_BACKGROUND
 
     private fun backgroundColor(original: Int): Int {
         if (!PolyNametagConfig.isEnabled) {
