@@ -31,7 +31,7 @@ public abstract class Mixin_ShowPingAbove {
         if (ping != null) {
             EssentialIcon.endName();
             poseStack.pushPose();
-            poseStack.translate(0.0F, NametagRenderer.pingLineOffset(0.025F), 0.0F);
+            NametagRenderer.moveToPingLine(poseStack, camera.orientation);
             original.call(collector, poseStack, attachment, yOffset, ping, seeThrough, light, camera);
             poseStack.popPose();
         }
@@ -47,7 +47,7 @@ public abstract class Mixin_ShowPingAbove {
         if (ping != null) {
             EssentialIcon.endName();
             poseStack.pushPose();
-            poseStack.translate(0.0F, NametagRenderer.pingLineOffset(0.025F), 0.0F);
+            NametagRenderer.moveToPingLine(poseStack, camera.orientation);
             original.call(collector, poseStack, attachment, yOffset, ping, seeThrough, light, distanceSq, camera);
             poseStack.popPose();
         }

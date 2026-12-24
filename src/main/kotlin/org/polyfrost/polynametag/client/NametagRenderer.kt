@@ -4,6 +4,7 @@ package org.polyfrost.polynametag.client
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 //? if > 1.8.9 {
+import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.network.chat.Component
@@ -11,6 +12,8 @@ import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
 import net.minecraft.util.Unit
+import org.joml.Quaternionfc
+import org.joml.Vector3f
 import java.util.Optional
 //?}
 //? if >= 26.3 {
@@ -344,6 +347,13 @@ object NametagRenderer {
     @JvmStatic
     fun pingLine(entityId: Int): Component? =
         if (PolyNametagConfig.isShowPing && pingAbove()) pingLine(Minecraft.getInstance().level?.getEntity(entityId)) else null
+
+    // Follows the camera's up axis, since a world-space offset flattens when looking up or down and the lines overlap
+    @JvmStatic
+    fun moveToPingLine(poseStack: PoseStack, cameraOrientation: Quaternionfc) {
+        val offset = cameraOrientation.transform(Vector3f(0.0F, pingLineOffset(0.025F), 0.0F))
+        poseStack.translate(offset.x, offset.y, offset.z)
+    }
     //?} else {
     /*@JvmStatic
     fun withPing(player: Entity, name: String): String {

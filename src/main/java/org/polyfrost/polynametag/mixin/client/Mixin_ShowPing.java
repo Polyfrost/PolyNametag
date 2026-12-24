@@ -41,7 +41,7 @@ public abstract class Mixin_ShowPing {
         if (ping != null) {
             EssentialIcon.endName();
             poseStack.pushPose();
-            poseStack.translate(0.0F, NametagRenderer.pingLineOffset(0.025F), 0.0F);
+            NametagRenderer.moveToPingLine(poseStack, camera.orientation);
             original.call(collector, poseStack, attachment, yOffset, ping, seeThrough, light, distanceSq, camera);
             poseStack.popPose();
         }
@@ -53,6 +53,7 @@ public abstract class Mixin_ShowPing {
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -85,7 +86,7 @@ public abstract class Mixin_ShowPing {
         if (ping != null) {
             EssentialIcon.endName();
             poseStack.pushPose();
-            poseStack.translate(0.0F, NametagRenderer.pingLineOffset(0.025F), 0.0F);
+            NametagRenderer.moveToPingLine(poseStack, Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
             original.call(renderer, entity, ping, poseStack, buffers, light, partialTick);
             poseStack.popPose();
         }
