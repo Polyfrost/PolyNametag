@@ -2,6 +2,15 @@
 - On 1.8.9, name tags can show each player's ping, after the name or on its own line above it
 - Added an API method that tells other mods how much space the ping line takes above the name
 
+## 1.5.2
+- Fixed your own name tag missing on servers that hide it without drawing their own
+- Your own name tag now shows your nickname when a server has you nicked
+
+## 1.5.1
+- Fixed dim name tags with ImmediatelyFast
+- Fixed your own name tag showing when the server hides it
+- Improved name tag performance with Argentum on 1.8.9
+
 ## 1.5.0
 - The config page now shows a live preview
 - Added support for Minecraft 26.4.1
