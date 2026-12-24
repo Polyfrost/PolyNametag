@@ -172,7 +172,10 @@ object NametagPreview : ConfigPreview {
     private fun style(textWidth: Float): NametagStyle =
         NametagRenderer.resolve(-1, false, NametagRenderer.vanillaBackground(), false, -textWidth / 2.0F, 0.0F, textWidth)
 
-    private fun pixelsPerBlock(height: Int): Int = (height * 0.36F).toInt()
+    private fun pixelsPerBlock(height: Int): Int {
+        val pingRoom = if (NametagRenderer.showsPingAbove()) NametagRenderer.pingLineOffset(TEXT_SCALE) * 1.5F else 0.0F
+        return (height * min(0.36F, 0.5F / (TAG_ABOVE_CENTER - PLAYER_SHIFT + pingRoom))).toInt()
+    }
 
     private fun lineTop(line: Int, lines: Int, scale: Float, height: Int): Float {
         val gap = NametagRenderer.pingLineGap() * scale

@@ -400,6 +400,8 @@ object NametagRenderer {
     @JvmStatic
     fun aboveNameHeight(entity: Entity): Float = if (pingLine(entity) != null) pingLineOffset(1.0F) else 0.0F
 
+    fun showsPingAbove(): Boolean = showsPing() && pingAbove()
+
     private fun pingAbove(): Boolean = PolyNametagConfig.pingPosition == 1
 
     private fun showsPing(): Boolean = PolyNametagConfig.isEnabled && PolyNametagConfig.isShowPing && !PolyNametagConfig.isRemoveNametags
