@@ -1,0 +1,24 @@
+public final class org/polyfrost/polynametag/api/NametagStyle {
+	public final fun getBackgroundBottom ()F
+	public final fun getBackgroundColor ()I
+	public final fun getBackgroundLeft ()F
+	public final fun getBackgroundRight ()F
+	public final fun getBackgroundTop ()F
+	public final fun getCornerRadius ()F
+	public final fun getOwnBackground ()Z
+	public final fun getTextColor ()I
+	public final fun getTextShadow ()Z
+	public final fun getTextY ()F
+}
+
+public final class org/polyfrost/polynametag/api/PolyNametagApi {
+	public static final field INSTANCE Lorg/polyfrost/polynametag/api/PolyNametagApi;
+	public static final field VERSION I
+	public static final fun aboveNameHeight (Lnet/minecraft/world/entity/Entity;)F
+	public static final fun drawsOverTranslucent ()Z
+	public static final fun lowersSneakingNametag (Lnet/minecraft/world/entity/Entity;)Z
+	public static final fun showsOwnNametag ()Z
+	public static final fun style (IZIZFFF)Lorg/polyfrost/polynametag/api/NametagStyle;
+	public static final fun yieldBackground (Z)V
+}
+

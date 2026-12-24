@@ -1,0 +1,17 @@
+classTweaker v1 official
+
+#? if = 1.8.9 {
+#accessible method net/minecraft/client/gui/Font reset ()V
+#accessible method net/minecraft/client/gui/Font drawLayer (Ljava/lang/String;FFIZ)I
+#accessible method net/minecraft/client/renderer/entity/EntityRenderer renderNameTag (Lnet/minecraft/world/entity/Entity;Ljava/lang/String;DDDI)V
+#?}
+
+#? if = 26.2 {
+#inject-interface net/minecraft/client/renderer/feature/NameTagFeatureRenderer$Submit org/polyfrost/polynametag/client/BackgroundYieldHolder
+#?} elif >= 1.21.10 && < 26.2 {
+#inject-interface net/minecraft/client/renderer/SubmitNodeStorage$NameTagSubmit org/polyfrost/polynametag/client/BackgroundYieldHolder
+#?}
+
+#? if >= 1.21.11 && < 26.2 {
+#accessible method net/minecraft/client/renderer/rendertype/RenderType create (Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;
+#?}

@@ -37,7 +37,4 @@ public abstract class Mixin_StyleNametagTextColor {
         return original.call(font, text, x, y, NametagRenderer.textColor(color), shadow, matrix, bufferSource, displayMode, backgroundColor, packedLightCoords);
     }
 }
-*///?} else {
-public abstract class Mixin_StyleNametagTextColor {
-}
-//?}
+*///?}

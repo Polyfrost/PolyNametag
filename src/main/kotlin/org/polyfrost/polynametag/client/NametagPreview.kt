@@ -13,8 +13,8 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen
 /*import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 *///?} else {
-/*import net.minecraft.client.gui.screen.inventory.menu.SurvivalInventoryScreen
-import net.minecraft.client.render.platform.GlStateManager
+/*import com.mojang.blaze3d.platform.GlStateManager
+import net.minecraft.client.gui.screen.game.inventory.SurvivalInventoryScreen
 import net.minecraft.client.render.vertex.DefaultVertexFormat
 import net.minecraft.client.render.vertex.Tesselator
 import org.lwjgl.opengl.GL11
@@ -57,6 +57,8 @@ object NametagPreview : ConfigPreview {
         lines.forEachIndexed { line, text -> drawLine(ctx, text, width / 2.0F, lineTop(line, scale, height), scale, height) }
     }
 
+    // only 1.21.1 needs the height, to draw in front of the player
+    @Suppress("UnusedParameter")
     private fun drawLine(ctx: GuiGraphicsExtractor, text: Component, x: Float, y: Float, scale: Float, height: Int) {
         val font = Minecraft.getInstance().font
         val textWidth = font.width(text).toFloat()
@@ -95,6 +97,8 @@ object NametagPreview : ConfigPreview {
         *///?}
     }
 
+    // the 26.4 portrait widget reads the mouse position itself
+    @Suppress("UnusedParameter")
     private fun drawPlayer(ctx: GuiGraphicsExtractor, width: Int, height: Int, mouseX: Int, mouseY: Int) {
         val player = Minecraft.getInstance().player ?: return
         val scale = pixelsPerBlock(height)
@@ -119,13 +123,13 @@ object NametagPreview : ConfigPreview {
         val player = minecraft.player
         val name = player?.let { NametagRenderer.ownDisplayName(it.displayName, it).formattedString } ?: minecraft.session.username
         val lines = NametagRenderer.previewLines(player, name).map(NametagRenderer::overrideTextColor)
-        val scale = scale(style(lines.maxOf { minecraft.textRenderer.getWidth(it) }.toFloat()), width, height)
+        val scale = scale(style(lines.maxOf { minecraft.font.width(it) }.toFloat()), width, height)
         lines.forEachIndexed { line, text -> drawLine(text, width / 2.0F, lineTop(line, scale, height), scale) }
     }
 
     private fun drawLine(text: String, x: Float, y: Float, scale: Float) {
-        val font = Minecraft.getInstance().textRenderer
-        val textWidth = font.getWidth(text).toFloat()
+        val font = Minecraft.getInstance().font
+        val textWidth = font.width(text).toFloat()
         val style = style(textWidth)
 
         GlStateManager.pushMatrix()
@@ -173,7 +177,9 @@ object NametagPreview : ConfigPreview {
     private fun style(textWidth: Float): NametagStyle =
         NametagRenderer.resolve(-1, false, NametagRenderer.vanillaBackground(), false, -textWidth / 2.0F, 0.0F, textWidth)
 
-    /** Room above the name for the ping line, in tag pixels. */
+    /**
+     * Room above the name for the ping line, in tag pixels.
+     */
     private fun pingGap(): Float = if (NametagRenderer.showsPingAbove()) NametagRenderer.pingLineGap() else 0.0F
 
     private fun stackTop(): Float = style(0.0F).backgroundTop - pingGap()

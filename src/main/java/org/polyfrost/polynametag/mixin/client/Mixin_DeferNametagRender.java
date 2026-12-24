@@ -20,7 +20,4 @@ public abstract class Mixin_DeferNametagRender {
         NametagDeferral.defer(entity, () -> original.call(entity, name, x, y, z, maxDistance));
     }
 }
-*///?} else {
-public abstract class Mixin_DeferNametagRender {
-}
-//?}
+*///?}

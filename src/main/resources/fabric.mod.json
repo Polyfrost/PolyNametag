@@ -13,7 +13,7 @@
 		"sources": "https://github.com/Polyfrost/PolyNametag",
 		"issues": "https://github.com/Polyfrost/PolyNametag/issues"
 	},
-	"license": "GPL-3.0",
+	"license": "LicenseRef-GPL-3.0-with-Minecraft-Linking-Exception",
 	"environment": "client",
 	"entrypoints": {
 		"client": [
@@ -25,6 +25,7 @@
 	"mixins": [
 		"mixins.${mod_id}.json"
 	],
+	"accessWidener": "${mod_id}.ct",
 	"depends": {
 		"minecraft": "${minecraft_version_range}",
 		"fabricloader": ">=${loader_version}",

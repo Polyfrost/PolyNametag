@@ -16,15 +16,16 @@ import java.util.List;
 
 @Mixin(targets = "net.minecraft.client.renderer.feature.TextFeatureRenderer")
 public abstract class Mixin_RenderBackgroundShape
-    extends RenderTypeFeatureRenderer<TextFeatureRenderer.Submit> {
+        extends
+            RenderTypeFeatureRenderer<TextFeatureRenderer.Submit> {
 
     // draws the shape before glyphs are built and extends the feature renderer superclass so inherited getVertexBuilder is callable.
     // TextFeatureRenderer is shared with signs, text displays and map labels, so only text marked by the nametag submit path is restyled.
     @Inject(method = "buildGroup", at = @At("HEAD"))
     private void polynametag$drawShapedBackground(
-        FeatureFrameContext context,
-        List<TextFeatureRenderer.Submit> submits,
-        CallbackInfo ci
+            FeatureFrameContext context,
+            List<TextFeatureRenderer.Submit> submits,
+            CallbackInfo ci
     ) {
         for (TextFeatureRenderer.Submit submit : submits) {
             if (!(submit.content() instanceof TextFeatureRenderer.Content.Text text)) {
@@ -40,17 +41,17 @@ public abstract class Mixin_RenderBackgroundShape
             int count = NametagRenderer.backgroundRects(style);
             for (int i = 0; i < count; i += 4) {
                 TextRenderable background = context.font().prepareBackground(
-                    rects[i],
-                    rects[i + 1],
-                    rects[i + 2],
-                    rects[i + 3],
-                    argb
+                        rects[i],
+                        rects[i + 1],
+                        rects[i + 2],
+                        rects[i + 3],
+                        argb
                 );
                 background.render(
-                    submit.pose(),
-                    getVertexBuilder(background.renderType(submit.displayMode())),
-                    submit.lightCoords(),
-                    false
+                        submit.pose(),
+                        getVertexBuilder(background.renderType(submit.displayMode())),
+                        submit.lightCoords(),
+                        false
                 );
             }
         }
@@ -65,7 +66,6 @@ import net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.polyfrost.polynametag.api.NametagStyle;
-import org.polyfrost.polynametag.client.BackgroundYieldHolder;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -89,18 +89,17 @@ public abstract class Mixin_RenderBackgroundShape
         VertexConsumer consumer = null;
         Font.DisplayMode consumerMode = null;
         for (NameTagFeatureRenderer.Submit submit : submits) {
-            BackgroundYieldHolder holder = (BackgroundYieldHolder) (Object) submit;
-            if (holder.polynametag$backgroundYielded()) {
+            if (submit.polynametag$backgroundYielded()) {
                 continue;
             }
             boolean seeThrough = submit.displayMode() == Font.DisplayMode.SEE_THROUGH;
             NametagStyle style = NametagRenderer.ownBackgroundStyle(
                 submit.color(),
-                holder.polynametag$vanillaBackground(),
+                submit.polynametag$vanillaBackground(),
                 seeThrough,
                 submit.x(),
                 submit.y(),
-                holder.polynametag$iconWidth()
+                submit.polynametag$iconWidth()
             );
             if (style == null) {
                 continue;
@@ -123,8 +122,8 @@ public abstract class Mixin_RenderBackgroundShape
 }
 *///?} elif = 1.8.9 {
 /*import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import org.polyfrost.polynametag.api.NametagStyle;
@@ -143,7 +142,7 @@ public abstract class Mixin_RenderBackgroundShape {
     private static int[] polynametag$vertexData = new int[0];
 
     @Shadow
-    public abstract TextRenderer getTextRenderer();
+    public abstract Font getTextRenderer();
 
     @Inject(
         method = "renderNameTag(Lnet/minecraft/world/entity/Entity;Ljava/lang/String;DDDI)V",
@@ -158,20 +157,22 @@ public abstract class Mixin_RenderBackgroundShape {
             buffer.end();
             buffer.begin(7, DefaultVertexFormat.POSITION_COLOR);
 
-            int width = getTextRenderer().getWidth(name);
+            int width = getTextRenderer().width(name);
+            // vanilla centers the text on the integer half width
+            int halfWidth = width / 2;
             NametagStyle style = NametagRenderer.resolve(
                 NametagRenderer.LEGACY_SEE_THROUGH_TEXT,
                 false,
                 NametagRenderer.LEGACY_BACKGROUND,
                 true,
-                -width / 2,
+                -halfWidth,
                 name.equals("deadmau5") ? -10 : 0,
                 width
             );
             if (style.getOwnBackground()) {
                 int argb = style.getBackgroundColor();
                 // POSITION_COLOR bytes are r, g, b, a in a little-endian int
-                int abgr = argb & 0xFF00FF00 | argb >> 16 & 0xFF | (argb & 0xFF) << 16;
+                int abgr = (argb & 0xFF00FF00) | ((argb >> 16) & 0xFF) | ((argb & 0xFF) << 16);
                 float[] vertices = NametagRenderer.backgroundQuadBuffer();
                 int count = NametagRenderer.backgroundQuads(style);
                 int[] data = polynametag$vertexData;
@@ -186,8 +187,5 @@ public abstract class Mixin_RenderBackgroundShape {
             }
         }
     }
-}
-*///?} else {
-/*public abstract class Mixin_RenderBackgroundShape {
 }
 *///?}

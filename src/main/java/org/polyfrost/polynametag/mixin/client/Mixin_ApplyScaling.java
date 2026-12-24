@@ -40,7 +40,7 @@ public abstract class Mixin_ApplyScaling {
     private static final String POLYNAMETAG$SCALE = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V";
     //?} else {
     /*@Unique
-    private static final String POLYNAMETAG$SCALE = "Lnet/minecraft/client/render/platform/GlStateManager;scalef(FFF)V";
+    private static final String POLYNAMETAG$SCALE = "Lcom/mojang/blaze3d/platform/GlStateManager;scalef(FFF)V";
     *///?}
 
     @ModifyArg(method = POLYNAMETAG$METHOD, at = @At(value = "INVOKE", target = POLYNAMETAG$SCALE), index = 0)
