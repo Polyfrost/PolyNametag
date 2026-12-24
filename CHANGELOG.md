@@ -1,5 +1,8 @@
-## Unreleased
+## 1.5.3
 - Name tags can show each player's ping, after the name or on its own line above it
+- The config page preview shows the ping, and no longer cuts off name tags with a high padding or height offset
+- Fixed bars at the edges of name tags with Essential when the background is off
+- Improved performance when servers draw their own name tags
 - Added an API method that tells other mods how much space the ping line takes above the name
 
 ## 1.5.2
