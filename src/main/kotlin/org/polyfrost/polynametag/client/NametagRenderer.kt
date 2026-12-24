@@ -61,6 +61,8 @@ object NametagRenderer {
 
     private const val VISIBLE_TEXT_ALPHA = 26
 
+    private const val PREVIEW_PING = 42
+
     private val USERNAME = Regex("[A-Za-z0-9_]{1,16}")
 
     //? if >= 1.21.8 {
@@ -334,19 +336,23 @@ object NametagRenderer {
     fun withPing(player: Entity, name: Component?): Component? {
         if (pingAbove()) return name
         val ping = ping(player) ?: return name
-        return name?.let { Component.empty().append(it).append(Component.literal(" $ping ms").withStyle(pingColor(ping))) }
+        return name?.let { appendPing(it, ping) }
     }
 
     @JvmStatic
     fun pingLine(player: Entity?): Component? {
         if (player == null || !pingAbove()) return null
         val ping = ping(player) ?: return null
-        return Component.literal("$ping ms").withStyle(pingColor(ping))
+        return pingText(ping)
     }
 
     @JvmStatic
     fun pingLine(entityId: Int): Component? =
         if (PolyNametagConfig.isShowPing && pingAbove()) pingLine(Minecraft.getInstance().level?.getEntity(entityId)) else null
+
+    private fun appendPing(name: Component, ping: Int): Component = Component.empty().append(name).append(" ").append(pingText(ping))
+
+    private fun pingText(ping: Int): Component = Component.literal("$ping ms").withStyle(pingColor(ping))
 
     // Follows the camera's up axis, since a world-space offset flattens when looking up or down and the lines overlap
     @JvmStatic
@@ -359,33 +365,49 @@ object NametagRenderer {
     fun withPing(player: Entity, name: String): String {
         if (pingAbove()) return name
         val ping = ping(player) ?: return name
-        return "$name ${pingColor(ping)}$ping ms"
+        return appendPing(name, ping)
     }
 
     @JvmStatic
     fun pingLine(player: Entity): String? {
         if (!pingAbove()) return null
         val ping = ping(player) ?: return null
-        return "${pingColor(ping)}$ping ms"
+        return pingText(ping)
     }
+
+    private fun appendPing(name: String, ping: Int): String = "$name ${pingText(ping)}"
+
+    private fun pingText(ping: Int): String = "${pingColor(ping)}$ping ms"
     *///?}
 
+    /** The name, then the ping line if it goes above. Uses a sample ping outside of a world. */
+    //~ if = 1.8.9 'Component' -> 'String'
+    fun previewLines(player: Entity?, name: Component): List<Component> {
+        if (!showsPing()) return listOf(name)
+        val ping = player?.let { ping(it) } ?: PREVIEW_PING
+        return if (pingAbove()) listOf(name, pingText(ping)) else listOf(appendPing(name, ping))
+    }
+
     @JvmStatic
-    fun pingLineOffset(lineScale: Float): Float {
+    fun pingLineOffset(lineScale: Float): Float =
+        pingLineGap() * lineScale * if (PolyNametagConfig.isEnabled) PolyNametagConfig.scale else 1.0F
+
+    fun pingLineGap(): Float {
         val paddingY = if (PolyNametagConfig.isEnabled && (backgroundColor(vanillaBackground()) ushr 24) != 0) PolyNametagConfig.paddingY else 0.0F
-        val scale = if (PolyNametagConfig.isEnabled) PolyNametagConfig.scale else 1.0F
-        return (9.0F * 1.15F + 2.0F * paddingY) * lineScale * scale
+        return 9.0F * 1.15F + 2.0F * paddingY
     }
 
     @JvmStatic
     fun aboveNameHeight(entity: Entity): Float = if (pingLine(entity) != null) pingLineOffset(1.0F) else 0.0F
 
+    fun showsPingAbove(): Boolean = showsPing() && pingAbove()
+
     private fun pingAbove(): Boolean = PolyNametagConfig.pingPosition == 1
 
+    private fun showsPing(): Boolean = PolyNametagConfig.isEnabled && PolyNametagConfig.isShowPing && !PolyNametagConfig.isRemoveNametags
+
     private fun ping(player: Entity): Int? {
-        if (!PolyNametagConfig.isEnabled || !PolyNametagConfig.isShowPing || PolyNametagConfig.isRemoveNametags) {
-            return null
-        }
+        if (!showsPing()) return null
         //~ if = 1.8.9 'connection?.getPlayerInfo(player.uuid)?.latency' -> 'networkHandler?.getOnlinePlayer(player.uuid)?.ping'
         return Minecraft.getInstance().connection?.getPlayerInfo(player.uuid)?.latency?.takeIf { it >= 0 }
     }
