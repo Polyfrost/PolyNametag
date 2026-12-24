@@ -37,6 +37,7 @@ import net.minecraft.text.LiteralText
 import net.minecraft.text.Text as Component
 *///?}
 import org.polyfrost.polynametag.api.NametagStyle
+import java.lang.ref.WeakReference
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
@@ -449,9 +450,31 @@ object NametagRenderer {
         return hasServerNametag(player, vanillaHidden)
     }
 
-    /** With [anyText], every text near the head counts, since servers may show a nickname or styled letters. */
+    private var searchedEntity = WeakReference<Entity>(null)
+    private var searchedTick = 0
+    private var searchedAnyText = false
+    private var serverNametag = false
+
+    /**
+     * With [anyText], every text near the head counts, since servers may show a nickname or styled letters.
+     * Searches once per tick because this runs every frame, so the result can be up to one tick old.
+     */
     @JvmStatic
     fun hasServerNametag(entity: Entity, anyText: Boolean): Boolean {
+        //~ if = 1.8.9 'tickCount' -> 'ticks'
+        val tick = entity.tickCount
+        if (searchedEntity.get() !== entity) {
+            searchedEntity = WeakReference(entity)
+        } else if (searchedTick == tick && searchedAnyText == anyText) {
+            return serverNametag
+        }
+        searchedTick = tick
+        searchedAnyText = anyText
+        serverNametag = findServerNametag(entity, anyText)
+        return serverNametag
+    }
+
+    private fun findServerNametag(entity: Entity, anyText: Boolean): Boolean {
         //~ if = 1.8.9 'entity.level()' -> 'entity.world'
         val level = entity.level()
         val box = AABB(
