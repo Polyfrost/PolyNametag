@@ -51,15 +51,20 @@ object NametagPreview : ConfigPreview {
         val minecraft = Minecraft.getInstance()
         val player = minecraft.player
         val name = player?.displayName?.let { NametagRenderer.ownDisplayName(it, player) }
-        val text = NametagRenderer.overrideTextColor(name ?: Component.literal(minecraft.user.name))
-        val textWidth = minecraft.font.width(text).toFloat()
+        val lines = NametagRenderer.previewLines(player, name ?: Component.literal(minecraft.user.name)).map(NametagRenderer::overrideTextColor)
+        val scale = scale(style(lines.maxOf { minecraft.font.width(it) }.toFloat()), width, height)
+        lines.forEachIndexed { line, text -> drawLine(ctx, text, width / 2.0F, lineTop(line, lines.size, scale, height), scale, height) }
+    }
+
+    private fun drawLine(ctx: GuiGraphicsExtractor, text: Component, x: Float, y: Float, scale: Float, height: Int) {
+        val font = Minecraft.getInstance().font
+        val textWidth = font.width(text).toFloat()
         val style = style(textWidth)
-        val scale = scale(style, width, height)
 
         val pose = ctx.pose()
         //? if >= 1.21.6 {
         pose.pushMatrix()
-        pose.translate(width / 2.0F, textTop(scale, height))
+        pose.translate(x, y)
         pose.scale(scale, scale)
         drawBackground(style) { x0, y0, x1, y1, argb ->
             pose.pushMatrix()
@@ -70,11 +75,11 @@ object NametagPreview : ConfigPreview {
         }
         pose.translate(-textWidth / 2.0F, style.textY)
         //~ if < 26.1 'ctx.text(' -> 'ctx.drawString('
-        ctx.text(minecraft.font, text, 0, 0, style.textColor, style.textShadow)
+        ctx.text(font, text, 0, 0, style.textColor, style.textShadow)
         pose.popMatrix()
         //?} else {
         /*pose.pushPose()
-        pose.translate(width / 2.0F, textTop(scale, height), 50.0F + 2.0F * pixelsPerBlock(height))
+        pose.translate(x, y, 50.0F + 2.0F * pixelsPerBlock(height))
         pose.scale(scale, scale, 1.0F)
         drawBackground(style) { x0, y0, x1, y1, argb ->
             pose.pushPose()
@@ -84,7 +89,7 @@ object NametagPreview : ConfigPreview {
             pose.popPose()
         }
         pose.translate(-textWidth / 2.0F, style.textY, 0.0F)
-        ctx.drawString(minecraft.font, text, 0, 0, style.textColor, style.textShadow)
+        ctx.drawString(font, text, 0, 0, style.textColor, style.textShadow)
         pose.popPose()
         *///?}
     }
@@ -110,14 +115,20 @@ object NametagPreview : ConfigPreview {
         if (PolyNametagConfig.isEnabled && PolyNametagConfig.isRemoveNametags) return
 
         val minecraft = Minecraft.getInstance()
-        val text = NametagRenderer.overrideTextColor(minecraft.player?.let { NametagRenderer.ownDisplayName(it.displayName, it).formattedString } ?: minecraft.session.username)
-        val font = minecraft.textRenderer
+        val player = minecraft.player
+        val name = player?.let { NametagRenderer.ownDisplayName(it.displayName, it).formattedString } ?: minecraft.session.username
+        val lines = NametagRenderer.previewLines(player, name).map(NametagRenderer::overrideTextColor)
+        val scale = scale(style(lines.maxOf { minecraft.textRenderer.getWidth(it) }.toFloat()), width, height)
+        lines.forEachIndexed { line, text -> drawLine(text, width / 2.0F, lineTop(line, lines.size, scale, height), scale) }
+    }
+
+    private fun drawLine(text: String, x: Float, y: Float, scale: Float) {
+        val font = Minecraft.getInstance().textRenderer
         val textWidth = font.getWidth(text).toFloat()
         val style = style(textWidth)
-        val scale = scale(style, width, height)
 
         GlStateManager.pushMatrix()
-        GlStateManager.translatef(width / 2.0F, textTop(scale, height), 0.0F)
+        GlStateManager.translatef(x, y, 0.0F)
         GlStateManager.scalef(scale, scale, 1.0F)
         GlStateManager.disableDepthTest()
         GlStateManager.enableBlend()
@@ -163,9 +174,12 @@ object NametagPreview : ConfigPreview {
 
     private fun pixelsPerBlock(height: Int): Int = (height * 0.36F).toInt()
 
-    private fun textTop(scale: Float, height: Int): Float =
-        if (Minecraft.getInstance().player == null) (height - TEXT_HEIGHT * scale) / 2.0F
+    private fun lineTop(line: Int, lines: Int, scale: Float, height: Int): Float {
+        val gap = NametagRenderer.pingLineGap() * scale
+        val nameTop = if (Minecraft.getInstance().player == null) (height - TEXT_HEIGHT * scale + (lines - 1) * gap) / 2.0F
         else height / 2.0F - (TAG_ABOVE_CENTER - PLAYER_SHIFT) * pixelsPerBlock(height)
+        return nameTop - line * gap
+    }
 
     private fun scale(style: NametagStyle, width: Int, height: Int): Float {
         val wanted = if (Minecraft.getInstance().player == null) MAX_SCALE else TEXT_SCALE * pixelsPerBlock(height)
