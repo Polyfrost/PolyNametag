@@ -107,6 +107,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.render.entity.PlayerRenderer;
+import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.world.entity.Entity;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -124,15 +125,17 @@ public abstract class Mixin_ShowPing {
         return NametagRenderer.withPing(player, name);
     }
 
+    // raw, because the renderer only takes players, but another mod may pass a different entity to the wrapped call
+    @SuppressWarnings({"rawtypes", "unchecked"})
     @WrapOperation(
         method = "renderNameTag(Lnet/minecraft/client/player/AbstractClientPlayer;DDDLjava/lang/String;FD)V",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;renderNameTag(Lnet/minecraft/world/entity/Entity;DDDLjava/lang/String;FD)V")
     )
-    private void polynametag$pingAbove(PlayerRenderer renderer, Entity entity, double x, double y, double z, String name, float scale, double distanceSq, Operation<Void> original, AbstractClientPlayer player) {
+    private void polynametag$pingAbove(PlayerRenderer renderer, Entity entity, double x, double y, double z, String name, float scale, double distanceSq, Operation<Void> original) {
         original.call(renderer, entity, x, y, z, name, scale, distanceSq);
-        String ping = NametagRenderer.pingLine(player);
+        String ping = NametagRenderer.pingLine(entity);
         if (ping != null) {
-            renderer.renderNameTag(player, ping, x, y + NametagRenderer.pingLineOffset(scale), z, 64);
+            ((EntityRenderer) renderer).renderNameTag(entity, ping, x, y + NametagRenderer.pingLineOffset(scale), z, 64);
         }
     }
 }
