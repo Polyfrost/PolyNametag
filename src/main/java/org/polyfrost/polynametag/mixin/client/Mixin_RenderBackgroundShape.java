@@ -89,16 +89,18 @@ public abstract class Mixin_RenderBackgroundShape
         VertexConsumer consumer = null;
         Font.DisplayMode consumerMode = null;
         for (NameTagFeatureRenderer.Submit submit : submits) {
-            if (((BackgroundYieldHolder) (Object) submit).polynametag$backgroundYielded()) {
+            BackgroundYieldHolder holder = (BackgroundYieldHolder) (Object) submit;
+            if (holder.polynametag$backgroundYielded()) {
                 continue;
             }
             boolean seeThrough = submit.displayMode() == Font.DisplayMode.SEE_THROUGH;
             NametagStyle style = NametagRenderer.ownBackgroundStyle(
                 submit.color(),
-                submit.backgroundColor(),
+                holder.polynametag$vanillaBackground(),
                 seeThrough,
                 submit.x(),
-                submit.y()
+                submit.y(),
+                holder.polynametag$iconWidth()
             );
             if (style == null) {
                 continue;

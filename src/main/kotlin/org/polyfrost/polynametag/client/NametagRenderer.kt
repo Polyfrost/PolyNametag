@@ -38,6 +38,7 @@ import net.minecraft.text.Text as Component
 *///?}
 import org.polyfrost.polynametag.api.NametagStyle
 import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -105,6 +106,7 @@ object NametagRenderer {
     }
 
     @JvmStatic
+    @JvmOverloads
     fun resolve(
         color: Int,
         shadow: Boolean,
@@ -113,6 +115,7 @@ object NametagRenderer {
         x: Float,
         y: Float,
         width: Float,
+        iconWidth: Float = 0.0F,
     ): NametagStyle {
         val textY = translateY(y)
         val background = backgroundColor(vanillaBackground)
@@ -130,14 +133,15 @@ object NametagRenderer {
 
         val paddingX = if (ownBackground) PolyNametagConfig.paddingX else 0.0F
         val paddingY = if (ownBackground) PolyNametagConfig.paddingY else 0.0F
-        val left = x - 1.0F - paddingX
-        val top = textY - 1.0F - paddingY
+        val coversIcon = ownBackground && iconWidth > 0.0F
+        val left = x - 1.0F - paddingX - if (coversIcon) iconWidth else 0.0F
+        val top = (if (coversIcon) min(textY, 0.0F) else textY) - 1.0F - paddingY
         //? if = 1.8.9 {
         /*val right = if (ownBackground) x + width + paddingX else 1.0F - x
         val bottom = if (ownBackground) textY + 9.0F + paddingY else textY + 8.0F
         *///?} else {
         val right = x + width + paddingX
-        val bottom = textY + 9.0F + paddingY
+        val bottom = (if (coversIcon) max(textY, 0.0F) else textY) + 9.0F + paddingY
         //?}
 
         return NametagStyle(
@@ -348,11 +352,11 @@ object NametagRenderer {
     }
 
     @JvmStatic
-    fun ownBackgroundStyle(color: Int, vanillaBackground: Int, seeThrough: Boolean, x: Float, y: Float): NametagStyle? {
+    fun ownBackgroundStyle(color: Int, vanillaBackground: Int, seeThrough: Boolean, x: Float, y: Float, iconWidth: Float): NametagStyle? {
         if (!ownsBackground(backgroundColor(vanillaBackground))) {
             return null
         }
-        return resolve(color, false, vanillaBackground, seeThrough, x, y, -2.0F * x)
+        return resolve(color, false, vanillaBackground, seeThrough, x, y, -2.0F * x, iconWidth)
     }
     //?}
 
