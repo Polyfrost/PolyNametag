@@ -21,6 +21,10 @@ class PolyNametagMixinPlugin : IMixinConfigPlugin {
         /*add("client.Mixin_WrapNametagRender")
         *///?}
 
+        //? if > 1.8.9 && < 1.21.10 {
+        /*add("client.Mixin_StyleNametagTextColor")
+        *///?}
+
         //? if >= 1.21.10 && < 26.2 {
         /*add("client.Mixin_NametagSubmitYield")
         *///?}

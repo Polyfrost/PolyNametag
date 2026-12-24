@@ -38,7 +38,7 @@ object PolyNametagConfig :
         get() = field.coerceIn(0, 1)
 
     @JvmStatic
-    @Switch(title = "Show own nametag", description = "Show your own nametag in third person, unless the server hides it")
+    @Switch(title = "Show own nametag", description = "Show your own nametag in third person, unless the server draws its own")
     var isShowOwnNametag = true
 
     @JvmStatic
