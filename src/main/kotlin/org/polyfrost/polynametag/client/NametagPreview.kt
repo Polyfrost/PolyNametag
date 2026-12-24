@@ -24,6 +24,7 @@ import net.minecraft.network.chat.Component
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.platform.ConfigPreview
 import org.polyfrost.polynametag.api.NametagStyle
+import kotlin.math.max
 import kotlin.math.min
 
 object NametagPreview : ConfigPreview {
@@ -53,7 +54,7 @@ object NametagPreview : ConfigPreview {
         val name = player?.displayName?.let { NametagRenderer.ownDisplayName(it, player) }
         val lines = NametagRenderer.previewLines(player, name ?: Component.literal(minecraft.user.name)).map(NametagRenderer::overrideTextColor)
         val scale = scale(style(lines.maxOf { minecraft.font.width(it) }.toFloat()), width, height)
-        lines.forEachIndexed { line, text -> drawLine(ctx, text, width / 2.0F, lineTop(line, lines.size, scale, height), scale, height) }
+        lines.forEachIndexed { line, text -> drawLine(ctx, text, width / 2.0F, lineTop(line, scale, height), scale, height) }
     }
 
     private fun drawLine(ctx: GuiGraphicsExtractor, text: Component, x: Float, y: Float, scale: Float, height: Int) {
@@ -119,7 +120,7 @@ object NametagPreview : ConfigPreview {
         val name = player?.let { NametagRenderer.ownDisplayName(it.displayName, it).formattedString } ?: minecraft.session.username
         val lines = NametagRenderer.previewLines(player, name).map(NametagRenderer::overrideTextColor)
         val scale = scale(style(lines.maxOf { minecraft.textRenderer.getWidth(it) }.toFloat()), width, height)
-        lines.forEachIndexed { line, text -> drawLine(text, width / 2.0F, lineTop(line, lines.size, scale, height), scale) }
+        lines.forEachIndexed { line, text -> drawLine(text, width / 2.0F, lineTop(line, scale, height), scale) }
     }
 
     private fun drawLine(text: String, x: Float, y: Float, scale: Float) {
@@ -172,22 +173,31 @@ object NametagPreview : ConfigPreview {
     private fun style(textWidth: Float): NametagStyle =
         NametagRenderer.resolve(-1, false, NametagRenderer.vanillaBackground(), false, -textWidth / 2.0F, 0.0F, textWidth)
 
+    /** Room above the name for the ping line, in tag pixels. */
+    private fun pingGap(): Float = if (NametagRenderer.showsPingAbove()) NametagRenderer.pingLineGap() else 0.0F
+
+    private fun stackTop(): Float = style(0.0F).backgroundTop - pingGap()
+
+    private fun tagScale(): Float = if (PolyNametagConfig.isEnabled) PolyNametagConfig.scale else 1.0F
+
     private fun pixelsPerBlock(height: Int): Int {
-        val pingRoom = if (NametagRenderer.showsPingAbove()) NametagRenderer.pingLineOffset(TEXT_SCALE) * 1.5F else 0.0F
-        return (height * min(0.36F, 0.5F / (TAG_ABOVE_CENTER - PLAYER_SHIFT + pingRoom))).toInt()
+        val blocksAboveCenter = TAG_ABOVE_CENTER - PLAYER_SHIFT - stackTop() * TEXT_SCALE * tagScale()
+        return (height * min(0.36F, 0.5F / blocksAboveCenter)).toInt()
     }
 
-    private fun lineTop(line: Int, lines: Int, scale: Float, height: Int): Float {
-        val gap = NametagRenderer.pingLineGap() * scale
-        val nameTop = if (Minecraft.getInstance().player == null) (height - TEXT_HEIGHT * scale + (lines - 1) * gap) / 2.0F
+    private fun lineTop(line: Int, scale: Float, height: Int): Float {
+        val gap = pingGap() * scale
+        val nameTop = if (Minecraft.getInstance().player == null) (height - TEXT_HEIGHT * scale + gap) / 2.0F
         else height / 2.0F - (TAG_ABOVE_CENTER - PLAYER_SHIFT) * pixelsPerBlock(height)
         return nameTop - line * gap
     }
 
     private fun scale(style: NametagStyle, width: Int, height: Int): Float {
-        val wanted = if (Minecraft.getInstance().player == null) MAX_SCALE else TEXT_SCALE * pixelsPerBlock(height)
-        val fit = min(wanted, (width - MARGIN) / (style.backgroundRight - style.backgroundLeft))
-        return if (PolyNametagConfig.isEnabled) fit * PolyNametagConfig.scale else fit
+        val wanted = if (Minecraft.getInstance().player == null) {
+            val center = (TEXT_HEIGHT - pingGap()) / 2.0F
+            min(MAX_SCALE, (height - MARGIN) / 2.0F / max(center - stackTop(), style.backgroundBottom - center))
+        } else TEXT_SCALE * pixelsPerBlock(height)
+        return min(wanted, (width - MARGIN) / (style.backgroundRight - style.backgroundLeft)) * tagScale()
     }
 
     private inline fun drawBackground(
