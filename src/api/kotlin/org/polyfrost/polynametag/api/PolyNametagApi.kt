@@ -67,7 +67,8 @@ public object PolyNametagApi {
 
     /**
      * How much further up something above the name tag of [entity] has to go to leave room for the ping line, in text
-     * pixels with the user's scale setting applied. Multiply it by 0.025, vanilla's name tag scale, to get blocks.
+     * pixels with the user's scale setting applied. Multiply it by vanilla's name tag scale to get blocks: 0.025, or
+     * 0.02666667 on 1.8.9.
      *
      * 0 if there is no ping line above the name: the setting is off, the ping is shown after the name, or [entity] isn't
      * in the player list.
@@ -80,8 +81,9 @@ public object PolyNametagApi {
      * Text is still styled.
      *
      * This applies to every name tag that is drawn or submitted for rendering in the meantime, so set it back to false
-     * right after yours. Only [NametagStyle.ownBackground] is left out: on newer versions, a plain background is still
-     * drawn, and on 1.8.9, vanilla draws its own unstyled one.
+     * right after yours. What is drawn without your background depends on the version:
+     * - On 1.8.9, vanilla's unstyled background.
+     * - On newer versions, nothing if [NametagStyle.ownBackground] is true, or else the plain background as usual.
      */
     @JvmStatic
     public fun yieldBackground(yielded: Boolean) {
