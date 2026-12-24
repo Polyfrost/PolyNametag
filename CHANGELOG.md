@@ -1,4 +1,5 @@
 ## Unreleased
+- Fixed your own name tag missing on servers that hide it without drawing their own
 - Your own name tag now shows your nickname when a server has you nicked
 
 ## 1.5.1

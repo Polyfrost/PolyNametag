@@ -22,12 +22,14 @@ import net.minecraft.world.entity.LivingEntity
 //? if > 1.8.9 {
 import net.minecraft.world.entity.Display
 import net.minecraft.world.entity.decoration.ArmorStand
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.scores.PlayerTeam
 import net.minecraft.world.scores.Team
 //?} else {
 /*import net.minecraft.client.gui.screen.inventory.menu.PlayerInventoryScreen
 import net.minecraft.entity.living.ArmorStandEntity as ArmorStand
+import net.minecraft.entity.living.player.PlayerEntity as Player
 import net.minecraft.util.math.Box as AABB
 import net.minecraft.scoreboard.team.AbstractTeam as Team
 import net.minecraft.scoreboard.team.Team as PlayerTeam
@@ -427,23 +429,25 @@ object NametagRenderer {
 
     /**
      * Vanilla skips the team check for the local player, and Mixin_EnableSelfNametag overrides its passenger check.
-     * Servers that draw custom nametags hide the vanilla one through those same signals, so the own nametag has to honour them.
+     * Servers that draw custom nametags hide the vanilla one through those same signals, but some send them without drawing
+     * a replacement. The signals only decide whether the replacement has to contain the player's name.
      */
     @JvmStatic
     fun serverHidesOwnNametag(player: LivingEntity): Boolean {
         val team = ownTeam(player)
-        if (team == null) {
+        val vanillaHidden = if (team == null) {
             //~ if = 1.8.9 'player.isVehicle' -> 'player.rider != null'
-            if (player.isVehicle) return true
+            player.isVehicle
         } else {
             val visibility = team.nameTagVisibility
-            if (visibility == Team.Visibility.NEVER || visibility == Team.Visibility.HIDE_FOR_OWN_TEAM) return true
+            visibility == Team.Visibility.NEVER || visibility == Team.Visibility.HIDE_FOR_OWN_TEAM
         }
-        return hasServerNametag(player)
+        return hasServerNametag(player, vanillaHidden)
     }
 
+    /** With [anyText], every text near the head counts, since servers may show a nickname or styled letters. */
     @JvmStatic
-    fun hasServerNametag(entity: Entity): Boolean {
+    fun hasServerNametag(entity: Entity, anyText: Boolean): Boolean {
         //~ if = 1.8.9 'entity.level()' -> 'entity.world'
         val level = entity.level()
         val box = AABB(
@@ -462,7 +466,12 @@ object NametagRenderer {
         return level.getEntities(entity, box) {
             //~ if = 1.8.9 'stripFormatting(nametagText(it))' -> 'strip(nametagText(it!!))'
             val text = if (it !== entity) ChatFormatting.stripFormatting(nametagText(it)) else null
-            text != null && (name in text || nickname != null && USERNAME.findAll(text).any { word -> word.value == nickname })
+            //~ if = 1.8.9 'it.vehicle' -> 'it!!.vehicle'
+            val vehicle = it.vehicle
+            if (text == null) false
+            // Text riding another player is that player's nametag
+            else if (anyText) text.isNotBlank() && (vehicle === entity || vehicle !is Player)
+            else name in text || nickname != null && USERNAME.findAll(text).any { word -> word.value == nickname }
         }.isNotEmpty()
     }
 
