@@ -297,7 +297,8 @@ object NametagRenderer {
         }
 
         val color = PolyNametagConfig.textColor.argb
-        val originalAlpha = original ushr 24
+        //~ if < 26.3 'alphaOverBackground(original ushr 24)' -> 'original ushr 24'
+        val originalAlpha = alphaOverBackground(original ushr 24)
         if (originalAlpha in OPAQUE_TEXT_ALPHA_BELOW until VISIBLE_TEXT_ALPHA) {
             return color.withAlpha(originalAlpha)
         }
@@ -316,15 +317,13 @@ object NametagRenderer {
 
     //? if >= 26.3 {
     // Use vanilla's 26.3+ text opacity formula to account for the background being drawn over text
-    @JvmStatic
-    fun textColorOverBackground(original: Int): Int {
-        val originalAlpha = original ushr 24
-        if (!PolyNametagConfig.isEnabled || !PolyNametagConfig.background || backgroundYielded || originalAlpha < VISIBLE_TEXT_ALPHA) {
+    private fun alphaOverBackground(original: Int): Int {
+        if (!PolyNametagConfig.background || backgroundYielded || original < VISIBLE_TEXT_ALPHA) {
             return original
         }
         val backgroundAlpha = (PolyNametagConfig.backgroundColor.argb ushr 24) / 255.0F
         val textAlpha = ((backgroundAlpha + 0.75F) * 0.5F * 255.0F).toInt()
-        return original.withAlpha(originalAlpha.coerceAtLeast(textAlpha))
+        return original.coerceAtLeast(textAlpha)
     }
     //?}
 
