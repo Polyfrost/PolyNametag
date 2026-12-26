@@ -623,7 +623,7 @@ object NametagRenderer {
             if (text == null) false
             // Text riding another player is that player's nametag
             else if (anyText) text.isNotBlank() && (vehicle === entity || vehicle !is Player)
-            else USERNAME.findAll(text).any { word -> word.value == name || word.value == nickname }
+            else text.containsName(name) || nickname != null && text.containsName(nickname)
         }.isNotEmpty()
     }
 
