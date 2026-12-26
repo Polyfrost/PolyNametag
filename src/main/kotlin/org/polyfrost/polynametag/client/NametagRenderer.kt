@@ -423,7 +423,7 @@ object NametagRenderer {
     }
 
     @JvmStatic
-    fun aboveNameHeight(entity: Entity): Float = if (pingLine(entity) != null) pingLineOffset(1.0F) else 0.0F
+    fun aboveNameHeight(entity: Entity): Float = if (showsPingAbove() && listedPing(entity) >= 0) pingLineOffset(1.0F) else 0.0F
 
     fun showsPingAbove(): Boolean = showsPing() && pingAbove()
 
@@ -431,11 +431,10 @@ object NametagRenderer {
 
     private fun showsPing(): Boolean = PolyNametagConfig.isEnabled && PolyNametagConfig.isShowPing && !PolyNametagConfig.isRemoveNametags
 
-    private fun ping(player: Entity): Int? {
-        if (!showsPing()) return null
-        //~ if = 1.8.9 'latency' -> 'ping'
-        return Minecraft.getInstance().connection?.getPlayerInfo(player.uuid)?.latency?.takeIf { it >= 0 }
-    }
+    private fun ping(player: Entity): Int? = if (showsPing()) listedPing(player).takeIf { it >= 0 } else null
+
+    //~ if = 1.8.9 'latency' -> 'ping'
+    private fun listedPing(player: Entity): Int = Minecraft.getInstance().connection?.getPlayerInfo(player.uuid)?.latency ?: -1
 
     private fun pingColor(ping: Int): ChatFormatting = if (PolyNametagConfig.pingColor > 0) {
         ChatFormatting.values()[PolyNametagConfig.pingColor - 1]
