@@ -12,94 +12,109 @@ import org.polyfrost.polynametag.PolyNametagConstants
 object PolyNametagConfig :
     Config("nametag.json", "/assets/polynametag/polynametag_dark.svg", PolyNametagConstants.NAME, Category.QOL) {
     @JvmStatic
-    @Switch(title = "Enabled")
+    @Switch(title = "polynametag.config.enabled")
     var isEnabled = true
 
     @JvmStatic
-    @Switch(title = "Remove nametags", description = "Removes all nametags.")
+    @Switch(title = "polynametag.config.remove_nametags", description = "polynametag.config.remove_nametags.description")
     var isRemoveNametags = false
 
     @JvmStatic
-    @Slider(title = "Height offset", min = -10F, max = 10F, step = 0.25F, description = "How much to offset the nametag vertically")
+    @Slider(title = "polynametag.config.height_offset", min = -10F, max = 10F, step = 0.25F, description = "polynametag.config.height_offset.description")
     var heightOffset = 0.0F
         get() = field.coerceIn(-10F, 10F)
 
     @JvmStatic
-    @Slider(title = "Scale", min = 0.0F, max = 1.0F, step = 0.05F, description = "How much to scale the nametag")
+    @Slider(title = "polynametag.config.scale", min = 0.0F, max = 1.0F, step = 0.05F, description = "polynametag.config.scale.description")
     var scale = 1.0F
         get() = field.coerceIn(0.0F, 1.0F)
 
     @Dropdown(
-        title = "Text Shadow",
-        options = ["No Shadow", "Shadow"],
-        description = "The type of shadow to render"
+        title = "polynametag.config.text_shadow",
+        options = ["polynametag.config.text_shadow.option.no_shadow", "polynametag.config.text_shadow.option.shadow"],
+        description = "polynametag.config.text_shadow.description"
     )
     var textType = 0
         get() = field.coerceIn(0, 1)
 
     @JvmStatic
-    @Switch(title = "Show own nametag", description = "Show your own nametag in third person, unless the server draws its own")
+    @Switch(title = "polynametag.config.show_own_nametag", description = "polynametag.config.show_own_nametag.description")
     var isShowOwnNametag = true
 
     @JvmStatic
-    @Switch(title = "Show ping", description = "Show each player's ping from the player list next to their nametag")
+    @Switch(title = "polynametag.config.show_ping", description = "polynametag.config.show_ping.description")
     var isShowPing = false
 
-    @Dropdown(title = "Ping position", options = ["After name", "Above name"], description = "Where to show the ping")
+    @Dropdown(title = "polynametag.config.ping_position", options = ["polynametag.config.ping_position.option.after_name", "polynametag.config.ping_position.option.above_name"], description = "polynametag.config.ping_position.description")
     var pingPosition = 0
         get() = field.coerceIn(0, 1)
 
     @Dropdown(
-        title = "Ping color",
+        title = "polynametag.config.ping_color",
         options = [
-            "By latency", "Black", "Dark Blue", "Dark Green", "Dark Aqua", "Dark Red", "Dark Purple", "Gold", "Gray",
-            "Dark Gray", "Blue", "Green", "Aqua", "Red", "Light Purple", "Yellow", "White",
+            "polynametag.config.ping_color.option.by_latency",
+            "polynametag.config.ping_color.option.black",
+            "polynametag.config.ping_color.option.dark_blue",
+            "polynametag.config.ping_color.option.dark_green",
+            "polynametag.config.ping_color.option.dark_aqua",
+            "polynametag.config.ping_color.option.dark_red",
+            "polynametag.config.ping_color.option.dark_purple",
+            "polynametag.config.ping_color.option.gold",
+            "polynametag.config.ping_color.option.gray",
+            "polynametag.config.ping_color.option.dark_gray",
+            "polynametag.config.ping_color.option.blue",
+            "polynametag.config.ping_color.option.green",
+            "polynametag.config.ping_color.option.aqua",
+            "polynametag.config.ping_color.option.red",
+            "polynametag.config.ping_color.option.light_purple",
+            "polynametag.config.ping_color.option.yellow",
+            "polynametag.config.ping_color.option.white",
         ],
-        description = "The color of the ping text. Override text color replaces it"
+        description = "polynametag.config.ping_color.description"
     )
     var pingColor = 0
         get() = field.coerceIn(0, 16)
 
     @JvmStatic
-    @Switch(title = "Show in inventory")
+    @Switch(title = "polynametag.config.show_in_inventory")
     var isShowInInventory = false
 
     @JvmStatic
-    @Switch(title = "Hide entity nametags when HUD hidden", description = "Hide non-player, non-armor stand nametags while the HUD is hidden (F1)")
+    @Switch(title = "polynametag.config.hide_entity_nametags_when_hud_hidden", description = "polynametag.config.hide_entity_nametags_when_hud_hidden.description")
     var isHideEntityNametagsInHiddenHud = true
 
     @JvmStatic
-    @Switch(title = "Hide player nametags when HUD hidden", description = "Hide player nametags while the HUD is hidden (F1)")
+    @Switch(title = "polynametag.config.hide_player_nametags_when_hud_hidden", description = "polynametag.config.hide_player_nametags_when_hud_hidden.description")
     var isHidePlayerNametagsInHiddenHud = true
 
     @JvmStatic
-    @Switch(title = "Hide armor stand nametags when HUD hidden", description = "Hide armor stand nametags while the HUD is hidden (F1)")
+    @Switch(title = "polynametag.config.hide_armor_stand_nametags_when_hud_hidden", description = "polynametag.config.hide_armor_stand_nametags_when_hud_hidden.description")
     var isHideArmorStandNametagsInHiddenHud = true
 
-    @Switch(title = "Background", description = "Whether to render a background behind the nametag")
+    @Switch(title = "polynametag.config.background", description = "polynametag.config.background.description")
     var background = true
 
-    @Color(title = "Background color", description = "The color of the background")
+    @Color(title = "polynametag.config.background_color", description = "polynametag.config.background_color.description")
     var backgroundColor = PolyColor(0x3F000000)
 
-    @Color(title = "Text color", description = "The color of the text")
+    @Color(title = "polynametag.config.text_color", description = "polynametag.config.text_color.description")
     var textColor = PolyColor(0xFFFFFFFF.toInt())
 
-    @Switch(title = "Override text color", description = "Force the text color above, ignoring color codes and team/rank colors in the name")
+    @Switch(title = "polynametag.config.override_text_color", description = "polynametag.config.override_text_color.description")
     var overrideTextColor = false
 
-    @Switch(title = "Rounded Corners", description = "Round the corners of the background")
+    @Switch(title = "polynametag.config.rounded_corners", description = "polynametag.config.rounded_corners.description")
     var rounded = false
 
-    @Slider(title = "Corner Radius", min = 0.0F, max = 10.0F, description = "The radius of the rounded corners", step = 1f)
+    @Slider(title = "polynametag.config.corner_radius", min = 0.0F, max = 10.0F, description = "polynametag.config.corner_radius.description", step = 1f)
     var cornerRadius = 3.0F
         get() = field.coerceIn(0.0F, 10.0F)
 
-    @Slider(title = "Padding X", min = 0.0F, max = 10.0F, description = "Horizontal padding around the text", step = 1f)
+    @Slider(title = "polynametag.config.padding_x", min = 0.0F, max = 10.0F, description = "polynametag.config.padding_x.description", step = 1f)
     var paddingX = 0.0F
         get() = field.coerceIn(0.0F, 10.0F)
 
-    @Slider(title = "Padding Y", min = 0.0F, max = 10.0F, description = "Vertical padding around the text", step = 1f)
+    @Slider(title = "polynametag.config.padding_y", min = 0.0F, max = 10.0F, description = "polynametag.config.padding_y.description", step = 1f)
     var paddingY = 0.0F
         get() = field.coerceIn(0.0F, 10.0F)
 
