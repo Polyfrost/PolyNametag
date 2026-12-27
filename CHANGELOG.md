@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed your own name tag disappearing next to text that only contains your name as part of a longer one
+- Fixed name tags that other mods style with PolyNametag being dimmer than its own on 26.3 and newer with a dark background
+
 ## [1.5.3] - 2026-12-24
 
 ### Added
