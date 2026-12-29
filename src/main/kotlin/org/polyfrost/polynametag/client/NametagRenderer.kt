@@ -12,6 +12,7 @@ import net.minecraft.network.chat.TextColor
 import net.minecraft.util.Unit
 import org.joml.Quaternionfc
 import org.joml.Vector3f
+import java.util.IdentityHashMap
 import java.util.Optional
 //?}
 //? if >= 26.3 {
@@ -64,6 +65,14 @@ object NametagRenderer {
     private const val OPAQUE_TEXT_ALPHA_BELOW = 0
     //?} else
     //private const val OPAQUE_TEXT_ALPHA_BELOW = 4
+
+    //? if > 1.8.9 {
+    private const val PING_COLORS = 17
+    private const val OVERRIDDEN = -1
+
+    private val names = ComponentMemo<Component>(IdentityHashMap())
+    private val pings = ComponentMemo<Int>(HashMap())
+    //?}
 
     // Swapped for a reset because color codes also clear bold and italic
     private val COLOR_CODE = Regex("§[0-9a-fA-F]")
@@ -333,6 +342,10 @@ object NametagRenderer {
         if (!PolyNametagConfig.isEnabled || !PolyNametagConfig.overrideTextColor) {
             return original
         }
+        return names.get(original, OVERRIDDEN) { withoutColors(original) }
+    }
+
+    private fun withoutColors(original: Component): Component {
         val result = Component.empty()
         //~ if < 26.4 'visitWithoutResult' -> 'visit'
         original.visitWithoutResult(
@@ -359,7 +372,7 @@ object NametagRenderer {
     fun withPing(player: Entity, name: Component?): Component? {
         if (pingAbove()) return name
         val ping = ping(player) ?: return name
-        return name?.let { appendPing(it, ping) }
+        return name?.let { names.get(it, ping * PING_COLORS + PolyNametagConfig.pingColor) { appendPing(it, ping) } }
     }
 
     @JvmStatic
@@ -375,7 +388,8 @@ object NametagRenderer {
 
     private fun appendPing(name: Component, ping: Int): Component = Component.empty().append(name).append(" ").append(pingText(ping))
 
-    private fun pingText(ping: Int): Component = Component.literal("$ping ms").withStyle(pingColor(ping))
+    private fun pingText(ping: Int): Component =
+        pings.get(ping, PolyNametagConfig.pingColor) { Component.literal("$ping ms").withStyle(pingColor(ping)) }
 
     // Follows the camera's up axis, since a world-space offset flattens when looking up or down and the lines overlap
     @JvmStatic
