@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Improved performance with many name tags on screen, mainly with the ping, text color override, or a custom background
+
 ### Fixed
 
 - Fixed your own name tag disappearing next to text that only contains your name as part of a longer one
