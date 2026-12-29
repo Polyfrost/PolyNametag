@@ -167,7 +167,9 @@ public abstract class Mixin_RenderBackgroundShape {
                 true,
                 -halfWidth,
                 name.equals("deadmau5") ? -10 : 0,
-                width
+                width,
+                0.0F,
+                NametagRenderer.getNameColor()
             );
             if (style.getOwnBackground()) {
                 int argb = style.getBackgroundColor();

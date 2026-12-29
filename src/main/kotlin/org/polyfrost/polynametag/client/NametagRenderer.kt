@@ -38,6 +38,8 @@ import java.lang.ref.WeakReference
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+//? if = 1.8.9
+//import kotlin.math.roundToInt
 import kotlin.math.sin
 
 object NametagRenderer {
@@ -68,6 +70,9 @@ object NametagRenderer {
     // Swapped for a reset because color codes also clear bold and italic
     private val COLOR_CODE = Regex("§[0-9a-fA-F]")
 
+    //? if = 1.8.9
+    //private val PING_SUFFIX = Regex(" ?§[0-9a-f]\\d+ ms$")
+
     const val BACKGROUND_DEPTH = -0.01F
 
     const val LEGACY_BACKGROUND = 0x40000000
@@ -76,6 +81,13 @@ object NametagRenderer {
 
     @JvmStatic
     var backgroundYielded: Boolean = false
+
+    /**
+     * The RGB color of the name being drawn. Only set on 1.8.9.
+     */
+    @JvmStatic
+    var nameColor: Int? = null
+        private set
 
     // cos at each band edge and sin at each band midpoint of a quarter arc, for the band decomposition
     private val BAND_COS = FloatArray(ARC_POINTS)
@@ -117,9 +129,10 @@ object NametagRenderer {
         y: Float,
         width: Float,
         iconWidth: Float = 0.0F,
+        nameColor: Int? = null,
     ): NametagStyle {
         val textY = translateY(y)
-        val background = backgroundColor(vanillaBackground)
+        val background = backgroundColor(vanillaBackground, nameColor)
         //? if = 1.8.9 {
         /*val ownBackground = PolyNametagConfig.isEnabled && (background ushr 24) != 0
         val drawnBackground = background
@@ -345,7 +358,16 @@ object NametagRenderer {
         return result
     }
     //?} else {
-    /*@JvmStatic
+    /*// Must see the name before overrideTextColor removes its colors
+    @JvmStatic
+    fun rememberNameColor(text: String) {
+        if (!PolyNametagConfig.teamColorBackground) return
+        val name = if (showsPing()) PING_SUFFIX.replace(text, "") else text
+        // The ping line is drawn right after its name and keeps the name's color
+        if (name.isNotEmpty()) nameColor = name.mostUsedColor()
+    }
+
+    @JvmStatic
     fun overrideTextColor(original: String): String {
         if (!PolyNametagConfig.isEnabled || !PolyNametagConfig.overrideTextColor) {
             return original
@@ -418,7 +440,7 @@ object NametagRenderer {
         pingLineGap() * lineScale * if (PolyNametagConfig.isEnabled) PolyNametagConfig.scale else 1.0F
 
     fun pingLineGap(): Float {
-        val paddingY = if (PolyNametagConfig.isEnabled && (backgroundColor(vanillaBackground()) ushr 24) != 0) PolyNametagConfig.paddingY else 0.0F
+        val paddingY = if (PolyNametagConfig.isEnabled && (backgroundColor(vanillaBackground(), nameColor) ushr 24) != 0) PolyNametagConfig.paddingY else 0.0F
         return 9.0F * 1.15F + 2.0F * paddingY
     }
 
@@ -487,7 +509,7 @@ object NametagRenderer {
         //?} else
         //LEGACY_BACKGROUND
 
-    private fun backgroundColor(original: Int): Int {
+    private fun backgroundColor(original: Int, nameColor: Int? = null): Int {
         if (!PolyNametagConfig.isEnabled) {
             return original
         }
@@ -496,13 +518,24 @@ object NametagRenderer {
             return 0
         }
 
-        val color = PolyNametagConfig.backgroundColor.argb
+        val color = configuredBackground(nameColor)
         val originalAlpha = original ushr 24
         return if (originalAlpha in 1..32) {
             color.withAlpha((color ushr 24).coerceAtMost(originalAlpha))
         } else {
             color
         }
+    }
+
+    // only 1.8.9 has the team color setting, other versions ignore the name color
+    @Suppress("UnusedParameter")
+    private fun configuredBackground(nameColor: Int?): Int {
+        //? if = 1.8.9 {
+        /*if (PolyNametagConfig.teamColorBackground && nameColor != null) {
+            return nameColor.withAlpha((PolyNametagConfig.teamColorOpacity * 2.55F).roundToInt())
+        }
+        *///?}
+        return PolyNametagConfig.backgroundColor.argb
     }
 
     @JvmStatic

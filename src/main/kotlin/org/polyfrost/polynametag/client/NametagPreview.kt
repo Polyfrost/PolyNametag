@@ -122,6 +122,7 @@ object NametagPreview : ConfigPreview {
         val minecraft = Minecraft.getInstance()
         val player = minecraft.player
         val name = player?.let { NametagRenderer.ownDisplayName(it.displayName, it).formattedString } ?: minecraft.session.username
+        NametagRenderer.rememberNameColor(name)
         val lines = NametagRenderer.previewLines(player, name).map(NametagRenderer::overrideTextColor)
         val scale = scale(style(lines.maxOf { minecraft.font.width(it) }.toFloat()), width, height)
         lines.forEachIndexed { line, text -> drawLine(text, width / 2.0F, lineTop(line, scale, height), scale) }
@@ -175,7 +176,7 @@ object NametagPreview : ConfigPreview {
     *///?}
 
     private fun style(textWidth: Float): NametagStyle =
-        NametagRenderer.resolve(-1, false, NametagRenderer.vanillaBackground(), false, -textWidth / 2.0F, 0.0F, textWidth)
+        NametagRenderer.resolve(-1, false, NametagRenderer.vanillaBackground(), false, -textWidth / 2.0F, 0.0F, textWidth, nameColor = NametagRenderer.nameColor)
 
     /**
      * Room above the name for the ping line, in tag pixels.

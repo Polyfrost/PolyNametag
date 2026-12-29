@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added a team color background on 1.8.9, which colors the background like the name and has its own opacity
+
 ### Fixed
 
 - Fixed your own name tag disappearing next to text that only contains your name as part of a longer one

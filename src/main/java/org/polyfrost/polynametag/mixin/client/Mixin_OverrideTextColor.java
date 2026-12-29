@@ -30,6 +30,8 @@ public abstract class Mixin_OverrideTextColor {
     //@ModifyVariable(method = "renderNameTag(Lnet/minecraft/world/entity/Entity;Ljava/lang/String;DDDI)V", at = @At("HEAD"), argsOnly = true)
     //~ if = 1.8.9 'Component' -> 'String'
     private Component polynametag$overrideTextColor(Component name) {
+        //? if = 1.8.9
+        //NametagRenderer.rememberNameColor(name);
         return NametagRenderer.overrideTextColor(name);
     }
 }

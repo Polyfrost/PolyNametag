@@ -1,6 +1,8 @@
 package org.polyfrost.polynametag.client
 
 import org.polyfrost.oneconfig.api.config.v1.Config
+//? if = 1.8.9
+//import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.annotations.Color
 import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown
@@ -82,6 +84,15 @@ object PolyNametagConfig :
     @Color(title = "Background color", description = "The color of the background")
     var backgroundColor = PolyColor(0x3F000000)
 
+    //? if = 1.8.9 {
+    /*@Switch(title = "Team color background", description = "Color the background like the name, so you can tell teams apart from a distance. Replaces the background color above")
+    var teamColorBackground = false
+
+    @Slider(title = "Team color opacity", min = 0.0F, max = 100.0F, step = 5F, description = "The opacity of the team color background, in percent")
+    var teamColorOpacity = 25.0F
+        get() = field.coerceIn(0.0F, 100.0F)
+    *///?}
+
     @Color(title = "Text color", description = "The color of the text")
     var textColor = PolyColor(0xFFFFFFFF.toInt())
 
@@ -111,6 +122,13 @@ object PolyNametagConfig :
 
     init {
         addDependency("backgroundColor", "background")
+        //? if = 1.8.9 {
+        /*addDependency("teamColorBackground", "background")
+        addDependency("teamColorOpacity", "teamColorBackground")
+        addDependency("backgroundColor", null) {
+            if (teamColorBackground) Property.Display.DISABLED else Property.Display.SHOWN
+        }
+        *///?}
 //        addDependency("background", "Patcher's Disable Nametag Boxes. Please turn it off to use this feature.") {
 //            if (PolyNametagClient.isPatcher && PatcherConfig.disableNametagBoxes) {
 //                Property.Display.DISABLED
