@@ -214,7 +214,7 @@ public abstract class Mixin_WrapNametagRender {
         )
     )
     //~ if < 1.21.8 'void' -> 'int'
-    private void polynametag$wrapNametagRender(
+    private void polynametag$inline$wrapNametagRender(
         Font font,
         Component text,
         float x,
@@ -239,23 +239,14 @@ public abstract class Mixin_WrapNametagRender {
             polynametag$drawBackground(style, matrix, bufferSource, seeThrough, packedLightCoords);
         }
         ^///?}
+        // Polydium only inlines the call if every argument is a plain parameter
+        y = NametagRenderer.translateY(y);
+        //? if >= 1.21.10
+        color = NametagRenderer.textColor(color);
+        shadow = NametagRenderer.textShadow(shadow);
+        backgroundColor = NametagRenderer.vanillaBackgroundColor(backgroundColor);
         //~ if < 1.21.8 'original.call(' -> 'return original.call('
-        original.call(
-            font,
-            text,
-            x,
-            NametagRenderer.translateY(y),
-            //? if >= 1.21.10 {
-            NametagRenderer.textColor(color),
-            //?} else
-            //color,
-            NametagRenderer.textShadow(shadow),
-            matrix,
-            bufferSource,
-            displayMode,
-            NametagRenderer.vanillaBackgroundColor(backgroundColor),
-            packedLightCoords
-        );
+        original.call(font, text, x, y, color, shadow, matrix, bufferSource, displayMode, backgroundColor, packedLightCoords);
     }
 }
 *///?} else {

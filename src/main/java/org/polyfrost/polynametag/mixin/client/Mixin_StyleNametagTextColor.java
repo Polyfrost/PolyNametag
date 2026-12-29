@@ -20,7 +20,7 @@ public abstract class Mixin_StyleNametagTextColor {
             target = "Lnet/minecraft/client/gui/Font;drawInBatch(Lnet/minecraft/network/chat/Component;FFIZLorg/joml/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/gui/Font$DisplayMode;II)I"
         )
     )
-    private int polynametag$styleTextColor(
+    private int polynametag$inline$styleTextColor(
         Font font,
         Component text,
         float x,
@@ -34,7 +34,9 @@ public abstract class Mixin_StyleNametagTextColor {
         int packedLightCoords,
         Operation<Integer> original
     ) {
-        return original.call(font, text, x, y, NametagRenderer.textColor(color), shadow, matrix, bufferSource, displayMode, backgroundColor, packedLightCoords);
+        // Polydium only inlines the call if every argument is a plain parameter
+        color = NametagRenderer.textColor(color);
+        return original.call(font, text, x, y, color, shadow, matrix, bufferSource, displayMode, backgroundColor, packedLightCoords);
     }
 }
 *///?}
