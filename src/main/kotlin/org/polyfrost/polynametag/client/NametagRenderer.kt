@@ -464,7 +464,7 @@ object NametagRenderer {
     // 26.3 renders nametags through TextFeatureRenderer, which is shared with signs, text displays and map
     // labels, so nametag text is wrapped on submission to stay identifiable once it reaches the renderer
     private class NametagText(
-        private val delegate: FormattedCharSequence,
+        val delegate: FormattedCharSequence,
         val style: NametagStyle,
     ) : FormattedCharSequence {
         override fun accept(sink: FormattedCharSink): Boolean = delegate.accept(sink)
@@ -475,6 +475,12 @@ object NametagRenderer {
 
     @JvmStatic
     fun nametagStyle(text: FormattedCharSequence): NametagStyle? = (text as? NametagText)?.style
+
+    /**
+     * The text without its nametag mark, so text caches recognize it.
+     */
+    @JvmStatic
+    fun unmarkNametagText(text: FormattedCharSequence): FormattedCharSequence = (text as? NametagText)?.delegate ?: text
     //?}
 
     //? if > 1.8.9 {

@@ -5,11 +5,13 @@ import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer;
 import net.minecraft.client.renderer.feature.TextFeatureRenderer;
+import net.minecraft.util.FormattedCharSequence;
 import org.polyfrost.polynametag.api.NametagStyle;
 import org.polyfrost.polynametag.client.NametagRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
@@ -55,6 +57,11 @@ public abstract class Mixin_RenderBackgroundShape
                 );
             }
         }
+    }
+
+    @ModifyArg(method = "renderText", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Font;prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;", ordinal = 0), index = 0)
+    private static FormattedCharSequence polynametag$unmarkText(FormattedCharSequence text) {
+        return NametagRenderer.unmarkNametagText(text);
     }
 }
 //?} elif = 26.2 {
