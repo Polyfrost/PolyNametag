@@ -31,7 +31,7 @@ public abstract class Mixin_DeferLivingNametag {
             return;
         }
 
-        NametagDeferral.defer(entity, () -> original.call(renderer, entity, x, y, z, name, scale, squaredDistance));
+        NametagDeferral.defer(entity, x, y, z, () -> original.call(renderer, entity, x, y, z, name, scale, squaredDistance));
     }
 }
 *///?}

@@ -14,6 +14,7 @@ object NametagDeferral {
 
     private val queue = ArrayList<Runnable>()
     private var collecting = false
+    private var burning = false
     private val cera = FabricLoader.getInstance().isModLoaded("cera")
     private var ceraShaders: BooleanSupplier? = null
     private val argentum = FabricLoader.getInstance().isModLoaded("argentum") &&
@@ -32,7 +33,7 @@ object NametagDeferral {
     @JvmStatic
     fun beginEntities() {
         collecting = PolyNametagConfig.isEnabled && !shadersActive()
-        queue.clear()
+        clear()
     }
 
     @JvmStatic
@@ -43,20 +44,27 @@ object NametagDeferral {
     @JvmStatic
     fun endLevel() {
         collecting = false
-        queue.clear()
+        clear()
     }
 
     @JvmStatic
     fun shouldDefer(): Boolean = collecting
 
     @JvmStatic
-    fun defer(entity: Entity, task: Runnable) {
+    fun defer(entity: Entity, x: Double, y: Double, z: Double, task: Runnable) {
         val light = if (entity.isOnFire) FULL_BRIGHT else entity.getLightLevel(1.0F)
+        val onFire = entity.shouldRenderOnFire()
+        val width = entity.width
+        burning = burning || onFire
         queue.add(
             Runnable {
                 GLX.multiTexCoord2f(GLX.GL_TEXTURE1, (light % LIGHT_SPLIT).toFloat(), (light / LIGHT_SPLIT).toFloat())
                 GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F)
-                task.run()
+                if (onFire) {
+                    FireNametagOffset.draw(x.toFloat(), y.toFloat(), z.toFloat(), width, task)
+                } else {
+                    task.run()
+                }
             }
         )
     }
@@ -66,11 +74,17 @@ object NametagDeferral {
 
     @JvmStatic
     fun replay() {
+        if (burning) FireNametagOffset.captureCamera()
         try {
             if (argentum) NameTagBatching.batch(queue) else queue.forEach(Runnable::run)
         } finally {
-            queue.clear()
+            clear()
         }
+    }
+
+    private fun clear() {
+        queue.clear()
+        burning = false
     }
 }
 *///?}

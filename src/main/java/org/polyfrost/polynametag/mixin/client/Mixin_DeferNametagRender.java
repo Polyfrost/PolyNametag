@@ -17,7 +17,7 @@ public abstract class Mixin_DeferNametagRender {
             return;
         }
 
-        NametagDeferral.defer(entity, () -> original.call(entity, name, x, y, z, maxDistance));
+        NametagDeferral.defer(entity, x, y, z, () -> original.call(entity, name, x, y, z, maxDistance));
     }
 }
 *///?}
