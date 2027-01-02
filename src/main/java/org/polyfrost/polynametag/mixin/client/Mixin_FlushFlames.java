@@ -24,8 +24,9 @@ public abstract class Mixin_FlushFlames {
 *///?}
 //? if > 1.8.9 && < 1.21.10 {
 /*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -39,6 +40,8 @@ import org.polyfrost.polynametag.client.PolyNametagConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(EntityRenderDispatcher.class)
 public abstract class Mixin_FlushFlames {
@@ -49,20 +52,19 @@ public abstract class Mixin_FlushFlames {
     private void renderFlame(PoseStack poseStack, MultiBufferSource buffers, Entity entity, Quaternionf rotation) {
     }
 
-    // The tag background is drawn without a depth test as soon as its batch ends, so flames must be on screen before the tag.
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;render(Lnet/minecraft/world/entity/Entity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
-    private void polynametag$drawFlamesBeforeNametags(EntityRenderer<Entity> renderer, Entity entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light, Operation<Void> original) {
-        if (entity.displayFireAnimation() && PolyNametagConfig.isEnabled()) {
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;render(Lnet/minecraft/world/entity/Entity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
+    private void polynametag$drawFlamesBeforeNametag(Entity entity, double x, double y, double z, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci, @Local EntityRenderer<Entity> renderer, @Share("flamesDrawn") LocalBooleanRef flamesDrawn) {
+        if (entity.displayFireAnimation() && PolyNametagConfig.isEnabled() && ((EntityRendererInvoker) renderer).polynametag$shouldShowName(entity)) {
             renderFlame(poseStack, buffers, entity, Mth.rotationAroundAxis(Mth.Y_AXIS, cameraOrientation(), new Quaternionf()));
             MultiBufferSource.BufferSource source = buffers instanceof MultiBufferSource.BufferSource bufferSource ? bufferSource : Minecraft.getInstance().renderBuffers().bufferSource();
             source.endBatch(Sheets.cutoutBlockSheet());
+            flamesDrawn.set(true);
         }
-        original.call(renderer, entity, yaw, partialTick, poseStack, buffers, light);
     }
 
     @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;renderFlame(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/Entity;Lorg/joml/Quaternionf;)V"))
-    private boolean polynametag$skipLateFlames(EntityRenderDispatcher dispatcher, PoseStack poseStack, MultiBufferSource buffers, Entity entity, Quaternionf rotation) {
-        return !PolyNametagConfig.isEnabled();
+    private boolean polynametag$skipDrawnFlames(EntityRenderDispatcher dispatcher, PoseStack poseStack, MultiBufferSource buffers, Entity entity, Quaternionf rotation, @Share("flamesDrawn") LocalBooleanRef flamesDrawn) {
+        return !flamesDrawn.get();
     }
 }
 *///?}
