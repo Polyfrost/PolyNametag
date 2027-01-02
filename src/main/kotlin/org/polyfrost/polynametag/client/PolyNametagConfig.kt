@@ -134,8 +134,9 @@ object PolyNametagConfig :
             if (overrideTextColor) Property.Display.DISABLED else Property.Display.SHOWN
         }
 
+        // the style options stay usable with Remove nametags on, as mods drawing through the PolyNametag API still read them
         for (option in arrayOf(
-            "isShowPing", "pingPosition", "pingColor", "isShowInInventory", "isHideEntityNametagsInHiddenHud",
+            "isShowOwnNametag", "isShowPing", "pingPosition", "pingColor", "isShowInInventory", "isHideEntityNametagsInHiddenHud",
             "isHidePlayerNametagsInHiddenHud", "isHideArmorStandNametagsInHiddenHud",
         )) {
             addDependency(option, "Remove nametags") {

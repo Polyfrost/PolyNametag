@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Improved performance with many name tags on screen, mainly with the ping, text color override, or a custom background
-- Settings that do nothing because PolyNametag is off, Remove nametags is on, Background is off, or Override text color replaces the ping color are grayed out
+- Settings that do nothing because PolyNametag is off, Background is off, or Override text color replaces the ping color are grayed out, and so are the own name tag, ping and hidden HUD options while Remove nametags is on
 
 ### Fixed
 
