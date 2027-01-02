@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed your own name tag disappearing next to text that only contains your name as part of a longer one
 - Fixed name tags that other mods style with PolyNametag being dimmer than its own on 26.3 and newer with a dark background
+- Fixed icons and text that other mods add to a player's name tag staying behind when PolyNametag hides that name tag, which could crash the game with Cosmetica
 
 ## [1.5.3] - 2026-12-24
 
