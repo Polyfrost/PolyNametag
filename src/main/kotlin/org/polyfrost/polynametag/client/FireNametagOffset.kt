@@ -35,8 +35,8 @@ object FireNametagOffset {
     }
 }
 //?} else {
-/*import net.minecraft.client.Minecraft
-import net.minecraft.client.render.platform.GlStateManager
+/*import com.mojang.blaze3d.platform.GlStateManager
+import net.minecraft.client.Minecraft
 import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.GL11
 import kotlin.math.cos
@@ -52,9 +52,15 @@ object FireNametagOffset {
     private const val MIN_SCALE = 0.25F
 
     private val cameraMatrix = BufferUtils.createFloatBuffer(16)
+    private var cameraX = 0.0F
+    private var cameraY = 0.0F
+    private var cameraZ = 0.0F
 
     fun captureCamera() {
         GlStateManager.getFloat(GL11.GL_MODELVIEW_MATRIX, cameraMatrix)
+        cameraX = cameraPosition(0)
+        cameraY = cameraPosition(1)
+        cameraZ = cameraPosition(2)
     }
 
     fun draw(x: Float, y: Float, z: Float, entityWidth: Float, task: Runnable) {
@@ -79,15 +85,18 @@ object FireNametagOffset {
         val scale = max(1.0F - shift / distance, MIN_SCALE)
 
         GlStateManager.pushMatrix()
-        GlStateManager.loadIdentity()
+        GlStateManager.translatef(cameraX, cameraY, cameraZ)
         GlStateManager.scalef(scale, scale, scale)
-        GlStateManager.multMatrix(cameraMatrix)
+        GlStateManager.translatef(-cameraX, -cameraY, -cameraZ)
         try {
             task.run()
         } finally {
             GlStateManager.popMatrix()
         }
     }
+
+    private fun cameraPosition(column: Int): Float =
+        -(cameraMatrix[column * 4] * cameraMatrix[12] + cameraMatrix[column * 4 + 1] * cameraMatrix[13] + cameraMatrix[column * 4 + 2] * cameraMatrix[14])
 
     private fun eye(row: Int, x: Float, y: Float, z: Float, w: Float): Float =
         cameraMatrix[row] * x + cameraMatrix[row + 4] * y + cameraMatrix[row + 8] * z + cameraMatrix[row + 12] * w

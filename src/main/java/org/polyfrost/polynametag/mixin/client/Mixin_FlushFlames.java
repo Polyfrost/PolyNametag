@@ -54,7 +54,7 @@ public abstract class Mixin_FlushFlames {
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;render(Lnet/minecraft/world/entity/Entity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
     private void polynametag$drawFlamesBeforeNametag(Entity entity, double x, double y, double z, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci, @Local EntityRenderer<Entity> renderer, @Share("flamesDrawn") LocalBooleanRef flamesDrawn) {
-        if (entity.displayFireAnimation() && PolyNametagConfig.isEnabled() && ((EntityRendererInvoker) renderer).polynametag$shouldShowName(entity)) {
+        if (entity.displayFireAnimation() && PolyNametagConfig.isEnabled() && renderer.shouldShowName(entity)) {
             renderFlame(poseStack, buffers, entity, Mth.rotationAroundAxis(Mth.Y_AXIS, cameraOrientation(), new Quaternionf()));
             MultiBufferSource.BufferSource source = buffers instanceof MultiBufferSource.BufferSource bufferSource ? bufferSource : Minecraft.getInstance().renderBuffers().bufferSource();
             source.endBatch(Sheets.cutoutBlockSheet());
