@@ -144,6 +144,7 @@ object PolyNametagConfig :
         }
 
         addDependency("rounded", "background")
+        addDependency("cornerRadius", "background")
         addDependency("cornerRadius", "rounded")
         addDependency("paddingX", "background")
         addDependency("paddingY", "background")
