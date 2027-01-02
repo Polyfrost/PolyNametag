@@ -1,6 +1,7 @@
 package org.polyfrost.polynametag.client
 
 import org.polyfrost.oneconfig.api.config.v1.Config
+import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.annotations.Color
 import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown
@@ -110,6 +111,7 @@ object PolyNametagConfig :
 //    private var hasMigratedPatcher = false
 
     init {
+        disableAllUnless("isEnabled")
         addDependency("backgroundColor", "background")
 //        addDependency("background", "Patcher's Disable Nametag Boxes. Please turn it off to use this feature.") {
 //            if (PolyNametagClient.isPatcher && PatcherConfig.disableNametagBoxes) {
@@ -128,6 +130,18 @@ object PolyNametagConfig :
         addDependency("isShowInInventory", "isShowOwnNametag")
         addDependency("pingPosition", "isShowPing")
         addDependency("pingColor", "isShowPing")
+        addDependency("pingColor", "Override text color") {
+            if (overrideTextColor) Property.Display.DISABLED else Property.Display.SHOWN
+        }
+
+        for (option in arrayOf(
+            "isShowPing", "pingPosition", "pingColor", "isShowInInventory", "isHideEntityNametagsInHiddenHud",
+            "isHidePlayerNametagsInHiddenHud", "isHideArmorStandNametagsInHiddenHud",
+        )) {
+            addDependency(option, "Remove nametags") {
+                if (isRemoveNametags) Property.Display.DISABLED else Property.Display.SHOWN
+            }
+        }
 
         addDependency("rounded", "background")
         addDependency("cornerRadius", "rounded")

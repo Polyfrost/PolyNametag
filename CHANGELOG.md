@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Improved performance with many name tags on screen, mainly with the ping, text color override, or a custom background
+- Settings that do nothing because PolyNametag is off, Remove nametags is on, or Override text color replaces the ping color are grayed out
 
 ### Fixed
 
